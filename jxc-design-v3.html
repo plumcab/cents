@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>存销 · 往来账本交互原型</title>
+<style>
+:root{
+  --ink:#18352f;
+  --ink-2:#35534c;
+  --muted:#70857f;
+  --faint:#9dada8;
+  --mint:#19ad8a;
+  --mint-dark:#087965;
+  --aqua:#78dfcf;
+  --aqua-soft:#d9f7f0;
+  --orange:#ed6c46;
+  --orange-soft:#fce8df;
+  --sun:#f2c557;
+  --paper:#fffefa;
+  --screen:#f2f7f4;
+  --line:#dce8e2;
+  --canvas:#e9f2ee;
+  --shadow:0 18px 50px rgba(38,91,78,.13);
+  --font:"Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  min-width:320px;
+  min-height:100vh;
+  color:var(--ink);
+  background:
+    radial-gradient(circle at 9% 12%,rgba(120,223,207,.23),transparent 28rem),
+    radial-gradient(circle at 92% 88%,rgba(242,197,87,.13),transparent 24rem),
+    radial-gradient(rgba(24,173,138,.11) 1.2px,transparent 1.3px),
+    var(--canvas);
+  background-size:auto,auto,22px 22px,auto;
+  font-family:var(--font);
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font:inherit}
+button{color:inherit}
+button,a{-webkit-tap-highlight-color:transparent}
+button{transition:transform .09s ease,box-shadow .09s ease,background-color .14s ease,color .14s ease,border-color .14s ease}
+button:not(:disabled):active{transform:translateY(2px) scale(.98)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:3px solid rgba(25,173,138,.24);
+  outline-offset:2px;
+}
+svg{display:block}
+.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.shell{width:min(1480px,calc(100% - 40px));margin:0 auto;padding:28px 0 44px}
+
+/* 页面顶部 */
+.page-header{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:24px}
+.brand{display:flex;align-items:center;gap:15px}
+.brand-mark{
+  position:relative;
+  width:54px;height:54px;border-radius:17px;
+  display:grid;place-items:center;
+  color:#fff;background:linear-gradient(145deg,#31c7a5,#0a856f);
+  box-shadow:0 10px 22px rgba(16,143,117,.28);
+  transform:rotate(-3deg);
+}
+.brand-mark::after{content:"";position:absolute;inset:5px;border:1px solid rgba(255,255,255,.45);border-radius:12px}
+.brand-mark svg{width:26px;height:26px}
+.brand h1{margin:0;font-size:24px;letter-spacing:.06em}
+.brand h1 span{font-size:15px;font-weight:500;color:var(--ink-2);margin-left:7px;letter-spacing:.02em}
+.brand p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.header-actions{display:flex;align-items:center;gap:10px}
+.status-chip{
+  display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid rgba(8,121,101,.13);
+  border-radius:999px;background:rgba(255,255,255,.68);color:var(--mint-dark);font-size:12px;font-weight:700;
+}
+.status-chip i{width:7px;height:7px;border-radius:50%;background:#1eb58f;box-shadow:0 0 0 4px rgba(30,181,143,.12)}
+.quiet-button{
+  height:36px;padding:0 13px;border:1px solid rgba(24,53,47,.11);border-radius:11px;
+  background:rgba(255,255,255,.72);cursor:pointer;color:var(--ink-2);font-size:12px;font-weight:700;
+}
+.quiet-button:hover{background:#fff;transform:translateY(-1px)}
+
+/* 三栏工作区 */
+.workspace{display:grid;grid-template-columns:minmax(210px,250px) minmax(390px,1fr) minmax(250px,310px);gap:22px;align-items:start}
+.side-panel{background:rgba(255,255,255,.78);border:1px solid rgba(24,53,47,.08);border-radius:22px;box-shadow:0 12px 35px rgba(41,93,80,.08);backdrop-filter:blur(14px)}
+.panel-heading{padding:19px 19px 11px}
+.panel-kicker{margin:0 0 4px;color:var(--mint-dark);font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+.panel-heading h2{margin:0;font-size:16px}
+.page-list{padding:5px 10px 12px}
+.page-button{
+  width:100%;display:grid;grid-template-columns:31px 1fr auto;align-items:center;gap:9px;
+  padding:10px 9px;border:0;border-radius:13px;background:transparent;text-align:left;cursor:pointer;
+}
+.page-button:hover{background:rgba(217,247,240,.56)}
+.page-button.active{background:var(--ink);color:#fff;box-shadow:0 7px 16px rgba(24,53,47,.19)}
+.page-button .num{
+  width:28px;height:28px;display:grid;place-items:center;border-radius:9px;background:var(--aqua-soft);
+  color:var(--mint-dark);font-size:10px;font-weight:800;
+}
+.page-button.active .num{background:rgba(255,255,255,.16);color:#fff}
+.page-button b{display:block;font-size:13px}
+.page-button small{display:block;margin-top:2px;color:var(--faint);font-size:10px}
+.page-button.active small{color:rgba(255,255,255,.62)}
+.page-button .arrow{color:var(--faint);font-size:17px}
+.page-button.active .arrow{color:#fff}
+.side-tip{margin:0 13px 14px;padding:12px;border:1px dashed #cfe1da;border-radius:14px;background:rgba(242,247,244,.82);color:var(--muted);font-size:11px;line-height:1.65}
+.side-tip b{color:var(--ink)}
+
+/* 手机预览 */
+.preview{min-width:0;display:flex;flex-direction:column;align-items:center}
+.preview-meta{width:min(410px,100%);display:flex;align-items:center;justify-content:space-between;padding:0 5px 10px;color:var(--muted);font-size:11px}
+.preview-meta b{color:var(--ink);font-size:13px}
+.preview-meta span{display:flex;align-items:center;gap:6px}
+.preview-meta i{width:6px;height:6px;border-radius:50%;background:var(--mint)}
+.device{
+  position:relative;width:390px;height:812px;padding:9px;border-radius:40px;
+  background:linear-gradient(150deg,#213c36,#0f2924 62%,#071b17);
+  box-shadow:0 30px 65px rgba(27,76,64,.25),0 4px 12px rgba(27,76,64,.15),inset 0 0 0 1px rgba(255,255,255,.13);
+}
+.device::before{content:"";position:absolute;z-index:20;top:16px;left:50%;width:76px;height:20px;border-radius:99px;background:#0b211c;transform:translateX(-50%)}
+.phone-screen{position:relative;width:100%;height:100%;overflow:hidden;border-radius:32px;background:var(--screen);isolation:isolate}
+.preview-note{margin:11px 0 0;color:var(--muted);font-size:11px}
+
+/* 可滚动页面与通用顶部 */
+.view{height:100%;display:flex;flex-direction:column;background:var(--screen)}
+.view-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:88px;scrollbar-width:none}
+.view-scroll::-webkit-scrollbar{display:none}
+.hero{
+  position:relative;overflow:hidden;padding:37px 16px 42px;
+  color:#fff;background:linear-gradient(145deg,#82dfd1 0%,#45cdbb 55%,#19a98b 115%);
+}
+.hero::before{content:"";position:absolute;width:150px;height:150px;right:-40px;top:-55px;border-radius:50%;background:rgba(255,255,255,.16)}
+.hero::after{
+  content:"";position:absolute;left:-8%;right:-8%;bottom:-25px;height:48px;border-radius:50%;
+  background:var(--screen);
+}
+.hero-content{position:relative;z-index:1}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}
+.mini-brand{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.08em}
+.mini-seal{width:28px;height:28px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.55);border-radius:9px;background:rgba(255,255,255,.17)}
+.mini-seal svg{width:16px;height:16px}
+.month-pill,.soft-pill{
+  display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;
+  background:rgba(255,255,255,.87);color:var(--ink);font-size:11px;font-weight:800;box-shadow:0 3px 10px rgba(13,104,87,.11)
+}
+.soft-pill{height:27px;padding:0 9px;background:var(--aqua-soft);color:var(--mint-dark);box-shadow:none}
+.hero h2{margin:0;font-size:25px;line-height:1.2;letter-spacing:.02em;text-shadow:0 2px 5px rgba(6,107,90,.16)}
+.hero p{margin:6px 0 0;color:rgba(255,255,255,.83);font-size:11px}
+.back-button{
+  width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:11px;color:#fff;
+  background:rgba(255,255,255,.18);cursor:pointer;
+}
+.back-button:hover{background:rgba(255,255,255,.27)}
+.back-button svg{width:18px;height:18px}
+.subhero{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.subhero-left{display:flex;align-items:center;gap:10px}
+
+/* 首页 */
+.summary-card{
+  position:relative;z-index:2;margin:-27px 14px 0;padding:15px;border-radius:19px;background:var(--paper);
+  border:1px solid rgba(24,53,47,.07);box-shadow:0 12px 26px rgba(39,102,87,.13);
+}
+.summary-card::before{content:"";position:absolute;top:-5px;left:24px;width:64px;height:15px;background:rgba(242,197,87,.72);transform:rotate(-2.5deg)}
+.summary-top{display:flex;align-items:center;gap:10px}
+.round-icon{
+  width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:50%;color:#fff;
+  background:linear-gradient(145deg,#43cdb4,#0b8d74);box-shadow:0 6px 14px rgba(19,159,129,.21)
+}
+.round-icon.orange{background:linear-gradient(145deg,#f3906b,#e95733);box-shadow:0 6px 14px rgba(237,108,70,.24)}
+.round-icon svg{width:18px;height:18px}
+.summary-top .grow{flex:1;min-width:0}
+.eyebrow{color:var(--faint);font-size:8px;font-weight:800;letter-spacing:.13em}
+.summary-top b{display:block;margin-top:2px;font-size:13px}
+.hero-amount{display:flex;align-items:baseline;gap:5px;margin-top:10px}
+.hero-amount small{color:var(--orange);font-size:15px;font-weight:800}
+.hero-amount strong{color:var(--orange);font-size:31px;line-height:1;letter-spacing:-.02em}
+.hero-amount span{margin-left:4px;color:var(--muted);font-size:10px}
+.progress{height:6px;margin-top:11px;overflow:hidden;border-radius:99px;background:#e8f0ec}
+.progress i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#49cdb5,#17a786)}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:11px}
+.stat-grid>div{padding:8px 8px 7px;border-radius:11px;background:#f1f7f4}
+.stat-grid em{display:block;color:var(--muted);font-size:9px;font-style:normal}
+.stat-grid b{display:block;margin-top:2px;font-size:13px}
+.content-pad{padding:12px 14px 0}
+.segment{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:4px;border-radius:14px;background:#e5efeb}
+.segment button{
+  height:34px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-size:11px;font-weight:800;cursor:pointer
+}
+.segment button:not(.active):active{background:#d5e4de;box-shadow:inset 0 3px 6px rgba(24,53,47,.18)}
+.segment button.active{
+  color:#fff;background:#173a32;transform:translateY(1px);
+  box-shadow:inset 0 4px 7px rgba(3,22,17,.48),inset 0 -1px 1px rgba(255,255,255,.13),0 2px 4px rgba(24,53,47,.16)
+}
+.segment button.active:active{transform:translateY(2px) scale(.975);box-shadow:inset 0 5px 9px rgba(3,22,17,.58)}
+.search-box{
+  height:40px;display:flex;align-items:center;gap:8px;margin-top:10px;padding:0 13px;border-radius:999px;background:#fff;
+  border:1px solid rgba(24,53,47,.06);box-shadow:0 4px 12px rgba(39,102,87,.07);color:var(--muted)
+}
+.search-box svg{width:16px;height:16px;color:var(--mint)}
+.search-box input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font-size:11px}
+.search-box input::placeholder{color:var(--faint)}
+.chips{display:flex;align-items:center;gap:6px;margin-top:10px}
+.chip{height:27px;padding:0 11px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--muted);font-size:10px;font-weight:700;cursor:pointer}
+.chip:active{border-color:#bed8d0;background:#e2eeea;box-shadow:inset 0 2px 4px rgba(24,53,47,.17)}
+.chip.active{
+  border-color:#173a32;color:#fff;background:#173a32;transform:translateY(1px);
+  box-shadow:inset 0 3px 5px rgba(3,22,17,.48),0 1px 2px rgba(24,53,47,.13)
+}
+.chip.active:active{transform:translateY(2px) scale(.96);box-shadow:inset 0 4px 6px rgba(3,22,17,.58)}
+.list-meta{display:flex;align-items:center;justify-content:space-between;margin:13px 1px 8px}
+.list-meta b{font-size:12px}
+.list-meta span{color:var(--faint);font-size:9px;font-weight:700;letter-spacing:.08em}
+.bill-list{display:flex;flex-direction:column;gap:9px}
+.bill-card{
+  position:relative;width:100%;padding:12px 14px;border:1px solid rgba(24,53,47,.065);border-radius:14px;
+  background:#fff;text-align:left;cursor:pointer;box-shadow:0 5px 15px rgba(39,102,87,.08);
+  transition:transform .18s ease,box-shadow .18s ease;overflow:hidden;
+}
+.bill-card:hover{transform:translateY(-2px);box-shadow:0 9px 20px rgba(39,102,87,.12)}
+.bill-card::before,.bill-card::after{content:"";position:absolute;top:50%;width:11px;height:11px;border-radius:50%;background:var(--screen);transform:translateY(-50%)}
+.bill-card::before{left:-6px}
+.bill-card::after{right:-6px}
+.bill-line{display:flex;align-items:center;gap:6px}
+.bill-line .code{color:var(--faint);font-size:8px;font-weight:800;letter-spacing:.08em}
+.tag{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;font-size:8px;font-weight:800}
+.tag.due{background:var(--orange-soft);color:var(--orange)}
+.tag.paid{background:var(--aqua-soft);color:var(--mint-dark)}
+.bill-main{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px}
+.bill-name{min-width:0;flex:1}
+.bill-name b{display:block;overflow:hidden;font-size:13px;white-space:nowrap;text-overflow:ellipsis}
+.bill-name small{display:block;margin-top:2px;overflow:hidden;color:var(--muted);font-size:9px;white-space:nowrap;text-overflow:ellipsis}
+.bill-amount{flex:none;text-align:right}
+.bill-amount small{display:block;color:var(--faint);font-size:8px}
+.bill-amount b{display:block;margin-top:1px;color:var(--orange);font-size:16px}
+.bill-amount b.zero{color:var(--faint)}
+.bill-foot{display:flex;align-items:center;gap:10px;margin-top:9px;padding-top:8px;border-top:1px dashed var(--line);color:var(--muted);font-size:8px}
+.bill-foot b{color:var(--ink-2)}
+.bill-foot .tiny-progress{flex:1;height:4px;border-radius:99px;background:#eaf1ee;overflow:hidden}
+.bill-foot .tiny-progress i{display:block;height:100%;border-radius:inherit;background:var(--mint)}
+.empty-state{padding:30px 16px;border:1px dashed #c9ddd5;border-radius:15px;background:rgba(255,255,255,.55);text-align:center;color:var(--muted)}
+.empty-state b{display:block;color:var(--ink);font-size:13px}
+.empty-state p{margin:5px 0 0;font-size:10px;line-height:1.6}
+.fab{
+  position:absolute;z-index:5;right:16px;bottom:78px;height:43px;display:flex;align-items:center;gap:7px;
+  padding:0 16px;border:0;border-radius:999px;color:#fff;background:linear-gradient(135deg,#f18a63,#e85d38);
+  box-shadow:0 11px 23px rgba(232,93,56,.34);font-size:12px;font-weight:800;cursor:pointer;
+}
+.fab i{width:19px;height:19px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.22);font-style:normal;font-size:17px;line-height:1}
+.bottom-nav{
+  position:absolute;z-index:6;left:0;right:0;bottom:0;height:68px;display:flex;padding:5px 22px 4px;
+  border-top:1px solid rgba(24,53,47,.08);background:rgba(255,255,255,.96);backdrop-filter:blur(12px)
+}
+.bottom-nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:transparent;color:var(--faint);font-size:9px;cursor:pointer}
+.bottom-nav button.active{color:var(--mint-dark);font-weight:800}
+.bottom-nav svg{width:19px;height:19px}
+
+/* 详情、对象与汇总 */
+.subpage{padding:16px 14px 20px}
+.detail-hero{
+  position:relative;margin-top:-27px;padding:15px;border-radius:19px;background:var(--paper);
+  border:1px solid rgba(24,53,47,.07);box-shadow:0 12px 25px rgba(39,102,87,.12)
+}
+.detail-title{display:flex;align-items:center;gap:10px}
+.detail-title .grow{flex:1;min-width:0}
+.detail-title h3{margin:2px 0 0;font-size:15px}
+.detail-title p{margin:2px 0 0;color:var(--muted);font-size:9px}
+.section-title{display:flex;align-items:center;justify-content:space-between;margin:17px 1px 8px}
+.section-title b{font-size:12px}
+.section-title span{color:var(--faint);font-size:9px;font-weight:700;letter-spacing:.08em}
+.info-card{padding:4px 13px;border:1px solid rgba(24,53,47,.06);border-radius:15px;background:#fff;box-shadow:0 4px 13px rgba(39,102,87,.06)}
+.kv{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:10px}
+.kv:last-child{border-bottom:0}
+.kv span{flex:none;color:var(--muted)}
+.kv b{text-align:right;font-size:10px}
+.payment-list{display:flex;flex-direction:column;gap:8px}
+.payment-card{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid rgba(24,53,47,.055);border-radius:14px;background:#fff;box-shadow:0 4px 12px rgba(39,102,87,.06)}
+.payment-dot{width:31px;height:31px;display:grid;place-items:center;flex:none;border-radius:50%;background:var(--aqua-soft);color:var(--mint-dark)}
+.payment-dot svg{width:15px;height:15px}
+.payment-card .grow{flex:1;min-width:0}
+.payment-card b{display:block;font-size:11px}
+.payment-card small{display:block;margin-top:3px;color:var(--muted);font-size:8px}
+.payment-card strong{color:var(--mint-dark);font-size:13px}
+.action-row{display:flex;gap:7px;margin-top:16px}
+.button{
+  min-height:41px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 14px;border:0;
+  border-radius:12px;background:linear-gradient(135deg,#28c39f,#0b8a72);color:#fff;font-size:11px;font-weight:800;
+  cursor:pointer;box-shadow:0 7px 15px rgba(19,159,129,.23)
+}
+.button.orange{background:linear-gradient(135deg,#f08b65,#e65a35);box-shadow:0 7px 15px rgba(237,108,70,.23)}
+.button.white{background:#fff;color:var(--ink);border:1px solid rgba(24,53,47,.07);box-shadow:0 4px 11px rgba(39,102,87,.07)}
+.button.danger{background:#fff;color:#c64730;border:1px solid #f2d5ce;box-shadow:none}
+.button.grow{flex:1}
+.button.grow2{flex:2}
+.party-hero{display:flex;align-items:center;gap:11px;margin-top:2px}
+.avatar{width:52px;height:52px;display:grid;place-items:center;flex:none;border-radius:50%;background:#fff;color:var(--mint-dark);font-size:20px;font-weight:900;box-shadow:0 7px 15px rgba(8,103,85,.17)}
+.party-hero h3{margin:0;color:#fff;font-size:20px;text-shadow:0 2px 5px rgba(6,107,90,.16)}
+.party-hero p{margin:4px 0 0;color:rgba(255,255,255,.84);font-size:10px}
+.party-summary{margin-top:12px}
+.summary-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 14px 0}
+.summary-toolbar .segment{flex:1}
+.summary-bar{display:flex;height:7px;gap:3px;margin-top:11px;overflow:hidden;border-radius:99px}
+.summary-bar i:first-child{background:var(--orange)}
+.summary-bar i:last-child{background:var(--mint)}
+.ledger{display:flex;flex-direction:column;gap:8px}
+.ledger-row{
+  width:100%;display:grid;grid-template-columns:30px 1fr auto;gap:9px;align-items:center;padding:11px 12px;
+  border:1px solid rgba(24,53,47,.06);border-radius:14px;background:#fff;text-align:left;cursor:pointer;
+  box-shadow:0 4px 12px rgba(39,102,87,.06)
+}
+.ledger-row:hover{border-color:#b8ddd1}
+.ledger-index{width:27px;height:27px;display:grid;place-items:center;border-radius:9px;background:var(--aqua-soft);color:var(--mint-dark);font-size:9px;font-weight:900}
+.ledger-row b{display:block;font-size:11px}
+.ledger-row small{display:block;margin-top:3px;color:var(--muted);font-size:8px}
+.ledger-money{text-align:right}
+.ledger-money b{color:var(--orange);font-size:13px}
+.ledger-money b.zero{color:var(--faint)}
+.ledger-total{display:flex;align-items:center;justify-content:space-between;margin-top:2px;padding:12px 13px;border-radius:14px;background:var(--ink);color:#fff}
+.ledger-total span{font-size:10px;color:rgba(255,255,255,.64)}
+.ledger-total b{font-size:13px}
+
+/* 表单与设置 */
+.form-shell{padding:16px 14px 22px}
+.form-intro{margin-bottom:12px;padding:11px 12px;border-radius:13px;background:var(--aqua-soft);color:var(--mint-dark);font-size:10px;line-height:1.55}
+.field{margin-top:11px}
+.field label{display:flex;align-items:center;justify-content:space-between;margin:0 2px 6px;font-size:10px;font-weight:800}
+.field label span{color:var(--faint);font-size:8px;font-weight:700;letter-spacing:.08em}
+.control{
+  width:100%;height:42px;padding:0 12px;border:1px solid rgba(24,53,47,.08);border-radius:12px;outline:0;
+  background:#fff;color:var(--ink);font-size:12px;box-shadow:0 4px 11px rgba(39,102,87,.055)
+}
+textarea.control{height:68px;padding-top:10px;resize:none}
+.date-control{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;cursor:pointer}
+.date-control .date-value{min-width:0;overflow:hidden;font-variant-numeric:tabular-nums;white-space:nowrap;text-overflow:ellipsis}
+.date-control .date-value:empty::before{content:"请选择日期";color:var(--faint)}
+.date-control svg{width:16px;height:16px;flex:none;color:var(--mint-dark)}
+.date-control:active{transform:translateY(1px) scale(.99);box-shadow:inset 0 3px 6px rgba(24,53,47,.16)}
+.money-control{position:relative}
+.money-control span{position:absolute;left:12px;top:50%;color:var(--orange);font-size:15px;font-weight:900;transform:translateY(-50%)}
+.money-control input{padding-left:30px;color:var(--orange);font-size:18px;font-weight:900}
+.field-row{display:grid;grid-template-columns:1.1fr .9fr;gap:9px}
+.field-help{margin:8px 2px 0;color:var(--muted);font-size:9px;line-height:1.55}
+.form-actions{display:flex;gap:8px;margin-top:16px}
+.settings-card{display:flex;align-items:center;gap:11px;margin-bottom:9px;padding:12px;border:1px solid rgba(24,53,47,.06);border-radius:15px;background:#fff;box-shadow:0 4px 12px rgba(39,102,87,.06)}
+.settings-card .round-icon{width:35px;height:35px}
+.settings-card .grow{flex:1;min-width:0}
+.settings-card b{display:block;font-size:11px}
+.settings-card p{margin:3px 0 0;color:var(--muted);font-size:9px;line-height:1.45}
+.settings-card .value{color:var(--mint-dark);font-size:9px;font-weight:800}
+
+/* 弹层与提示 */
+.overlay{position:absolute;z-index:30;inset:0;background:rgba(12,38,32,.42);backdrop-filter:blur(2px)}
+.sheet{
+  position:absolute;z-index:31;left:0;right:0;bottom:0;padding:18px 16px 20px;border-radius:23px 23px 0 0;
+  background:var(--paper);box-shadow:0 -16px 35px rgba(12,54,45,.19);animation:sheetUp .24s ease-out both
+}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+.sheet-grip{width:35px;height:4px;margin:0 auto 14px;border-radius:99px;background:#d4e1dc}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:11px}
+.sheet-head h3{margin:0;font-size:16px}
+.sheet-head p{margin:3px 0 0;color:var(--muted);font-size:9px}
+.sheet-close{width:30px;height:30px;border:0;border-radius:50%;background:#edf4f1;color:var(--muted);cursor:pointer;font-size:18px}
+.sheet .control{margin-top:0}
+.sheet-amount{margin-top:8px}
+.sheet-actions{display:flex;gap:8px;margin-top:14px}
+.date-dialog-backdrop{
+  position:absolute;z-index:45;inset:0;width:100%;height:100%;border:0;background:rgba(12,38,32,.48);
+  backdrop-filter:blur(2px);cursor:default;animation:dateFade .18s ease-out both
+}
+.date-dialog-backdrop:active{transform:none!important}
+.date-dialog{
+  position:absolute;z-index:46;left:50%;top:50%;width:min(326px,calc(100% - 28px));padding:16px;border-radius:22px;
+  background:var(--paper);box-shadow:0 22px 55px rgba(6,38,30,.3);transform:translate(-50%,-50%);
+  animation:dateDialogIn .2s cubic-bezier(.2,.8,.2,1) both
+}
+@keyframes dateFade{from{opacity:0}to{opacity:1}}
+@keyframes dateDialogIn{from{opacity:0;transform:translate(-50%,-47%) scale(.96)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.date-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.date-dialog-head h3{margin:0;font-size:15px}
+.date-dialog-head p{margin:3px 0 0;color:var(--muted);font-size:9px}
+.calendar-month{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.calendar-month b{font-size:12px;font-variant-numeric:tabular-nums}
+.calendar-nav{
+  width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:10px;background:var(--aqua-soft);
+  color:var(--mint-dark);font-size:17px;font-weight:800;cursor:pointer
+}
+.calendar-nav:active{background:#c2ece1;box-shadow:inset 0 2px 4px rgba(24,53,47,.18)}
+.calendar-week,.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.calendar-week span{padding:5px 0;color:var(--faint);font-size:9px;font-weight:800;text-align:center}
+.date-cell{
+  position:relative;height:35px;border:0;border-radius:11px;background:transparent;color:var(--ink-2);
+  font-size:10px;font-variant-numeric:tabular-nums;cursor:pointer
+}
+.date-cell:hover{background:#edf6f2}
+.date-cell:active{transform:translateY(1px) scale(.93);background:#dceee8;box-shadow:inset 0 2px 4px rgba(24,53,47,.2)}
+.date-cell.selected{color:#fff;background:var(--ink);box-shadow:inset 0 3px 5px rgba(3,22,17,.38),0 2px 5px rgba(24,53,47,.18)}
+.date-cell.today::after{content:"";position:absolute;left:50%;bottom:4px;width:3px;height:3px;border-radius:50%;background:var(--orange);transform:translateX(-50%)}
+.date-cell.selected.today::after{background:#fff}
+.date-dialog-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:11px;border-top:1px dashed var(--line)}
+.date-picked{color:var(--muted);font-size:9px}
+.date-picked b{color:var(--ink);font-size:11px;font-variant-numeric:tabular-nums}
+.date-dialog-actions{display:flex;gap:6px}
+.date-dialog-actions .button{min-height:34px;padding:0 12px;font-size:10px}
+.toast{
+  position:absolute;z-index:40;left:50%;bottom:80px;max-width:85%;padding:10px 15px;border-radius:999px;
+  background:rgba(24,53,47,.94);color:#fff;box-shadow:0 8px 20px rgba(15,52,44,.25);
+  font-size:10px;font-weight:700;transform:translateX(-50%);white-space:nowrap;animation:toastIn .22s ease-out both
+}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+
+/* 右侧说明 */
+.guide{padding-bottom:13px}
+.current-badge{display:inline-flex;align-items:center;gap:6px;margin:0 18px 11px;padding:5px 9px;border-radius:999px;background:var(--aqua-soft);color:var(--mint-dark);font-size:9px;font-weight:800}
+.guide h2{margin:0 18px;font-size:19px;line-height:1.3}
+.guide>p{margin:8px 18px 0;color:var(--muted);font-size:11px;line-height:1.7}
+.steps{margin:17px 17px 0;padding:0;list-style:none;counter-reset:step}
+.steps li{position:relative;margin:0 0 13px;padding-left:28px;color:var(--ink-2);font-size:11px;line-height:1.55}
+.steps li::before{
+  counter-increment:step;content:counter(step);position:absolute;left:0;top:0;width:19px;height:19px;display:grid;place-items:center;
+  border-radius:50%;background:var(--ink);color:#fff;font-size:8px;font-weight:800
+}
+.guide-actions{display:flex;flex-direction:column;gap:7px;margin:3px 17px 0}
+.guide-action{
+  width:100%;display:flex;align-items:center;justify-content:space-between;padding:10px 11px;border:1px solid var(--line);
+  border-radius:12px;background:#fff;color:var(--ink-2);font-size:10px;font-weight:800;cursor:pointer
+}
+.guide-action:hover{border-color:#add9cd;background:#f7fcfa}
+.guide-action span{color:var(--mint-dark)}
+.data-note{margin:15px 13px 13px;padding:12px;border-radius:14px;background:var(--ink);color:#fff}
+.data-note b{display:block;font-size:11px}
+.data-note p{margin:4px 0 0;color:rgba(255,255,255,.63);font-size:9px;line-height:1.55}
+.page-footer{margin-top:18px;text-align:center;color:var(--muted);font-size:10px}
+
+@media (max-width:1120px){
+  .workspace{grid-template-columns:220px minmax(390px,1fr)}
+  .guide-panel{grid-column:2;display:grid;grid-template-columns:1fr 1fr;align-items:start}
+  .guide-panel .panel-heading,.guide-panel>p,.guide-panel .current-badge,.guide-panel h2,.guide-panel .steps,.guide-panel .guide-actions{grid-column:1}
+  .guide-panel .data-note{grid-column:2;grid-row:2 / span 4;margin-top:18px}
+}
+@media (max-width:820px){
+  .shell{width:min(100% - 24px,560px);padding-top:17px}
+  .page-header{align-items:flex-start;margin-bottom:17px}
+  .brand p,.status-chip,.quiet-button{display:none}
+  .brand-mark{width:48px;height:48px}
+  .brand h1{font-size:21px}
+  .workspace{display:block}
+  .page-panel,.guide-panel{display:none}
+  .preview-meta{width:min(410px,100%)}
+  .page-footer{margin-top:10px}
+}
+@media (max-width:440px){
+  body{background:var(--screen)}
+  .shell{width:100%;padding:10px 0 0}
+  .page-header{width:100%;padding:0 14px 7px;margin:0}
+  .brand-mark{display:none}
+  .brand h1{font-size:18px}
+  .brand h1 span{font-size:12px}
+  .preview-meta,.preview-note,.page-footer{display:none}
+  .device{width:100%;height:calc(100vh - 62px);min-height:690px;padding:0;border-radius:0;background:transparent;box-shadow:none}
+  .device::before{display:none}
+  .phone-screen{border-radius:0}
+}
+@media(prefers-reduced-motion:reduce){
+  *{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="page-header">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M5 3.5h14v18l-3-2-2.5 2-3-2-2.5 2-3-2z"/><path d="M8.5 8h7M8.5 12h7"/><path d="M9 16h6"/></svg>
+      </div>
+      <div>
+        <h1>存销<span>往来账本</span></h1>
+        <p>把每一笔厂家应结、个人应结，整理得清清楚楚。</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span class="status-chip"><i></i>可交互原型 · 离线运行</span>
+      <button class="quiet-button" type="button" data-reset>重置演示数据</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="side-panel page-panel" aria-label="页面地图">
+      <div class="panel-heading">
+        <p class="panel-kicker">Page map</p>
+        <h2>页面地图</h2>
+      </div>
+      <nav class="page-list" id="pageList"></nav>
+      <p class="side-tip"><b>这是可点击原型。</b><br>页面中的账单、筛选、表单和收款按钮都可以直接操作。</p>
+    </aside>
+
+    <section class="preview" aria-label="手机交互预览">
+      <div class="preview-meta">
+        <b>应用预览</b>
+        <span><i></i>实时交互 <span id="deviceClock">2026 · 12 · 29</span></span>
+      </div>
+      <div class="device">
+        <div class="phone-screen" id="app" aria-live="polite"></div>
+      </div>
+      <p class="preview-note">提示：筛选、搜索、账单详情、对象资料、汇总和表单均可操作。</p>
+    </section>
+
+    <aside class="side-panel guide-panel" aria-label="当前页面说明">
+      <div class="panel-heading">
+        <p class="panel-kicker">Prototype guide</p>
+        <h2>当前页面</h2>
+      </div>
+      <div id="guide"></div>
+    </aside>
+  </main>
+
+  <footer class="page-footer">单文件 HTML 原型 · 无需安装依赖 · 在浏览器中打开即可使用</footer>
+</div>
+
+<script>
+const initialBills = [
+  {id:"NO.20261218-01",party:"宏远建材",side:"manufacturer",item:"水泥 · 32 吨",date:"2026-12-18",total:18600,paid:12000,note:"含运费，卸货到仓库",payments:[{date:"2026-12-23",method:"银行转账",amount:8000,note:"首笔款"},{date:"2026-12-26",method:"现金",amount:4000,note:"补款"}]},
+  {id:"NO.20261216-02",party:"大成包装",side:"manufacturer",item:"纸箱 · 500 个",date:"2026-12-16",total:9800,paid:2000,note:"月底对账",payments:[{date:"2026-12-20",method:"微信",amount:2000,note:"定金"}]},
+  {id:"NO.20261205-03",party:"宏远建材",side:"manufacturer",item:"钢筋 · 8 吨",date:"2026-12-05",total:5400,paid:5400,note:"已结清",payments:[{date:"2026-12-12",method:"银行转账",amount:5400,note:"全额结清"}]},
+  {id:"NO.20261201-04",party:"永兴五金",side:"manufacturer",item:"五金配件 · 12 箱",date:"2026-12-01",total:4250,paid:4250,note:"",payments:[{date:"2026-12-09",method:"银行转账",amount:4250,note:"全额结清"}]},
+  {id:"NO.20261128-05",party:"宏远建材",side:"manufacturer",item:"砂石 · 20 方",date:"2026-11-28",total:3200,paid:0,note:"待月底统一结算",payments:[]},
+  {id:"NO.20261210-06",party:"陈师傅",side:"personal",item:"临时搬运 · 3 次",date:"2026-12-10",total:1200,paid:400,note:"本月劳务",payments:[{date:"2026-12-15",method:"微信",amount:400,note:"预付款"}]}
+];
+
+const parties = {
+  "宏远建材":{contact:"138-0000-0000",terms:"月结 15 天",initial:"宏"},
+  "大成包装":{contact:"139-0000-0000",terms:"现结",initial:"大"},
+  "永兴五金":{contact:"136-0000-0000",terms:"月结",initial:"永"},
+  "陈师傅":{contact:"135-0000-0000",terms:"按次结算",initial:"陈"}
+};
+
+const pages = [
+  {key:"home",num:"01",title:"首页账单",sub:"往来总览与筛选",match:["home","detail","payment"]},
+  {key:"summary",num:"02",title:"汇总台账",sub:"按往来对象归集",match:["summary","party"]},
+  {key:"form",num:"03",title:"新增单据",sub:"录入厂家或个人往来",match:["form"]},
+  {key:"settings",num:"04",title:"设置",sub:"账户偏好与演示数据",match:["settings"]}
+];
+
+const guides = {
+  home:{
+    tag:"HOME · 首页",
+    title:"先看总额，再处理单据",
+    desc:"首页只保留一个核心数字，快速说明本月还有多少待收或待付；下方按状态与关键词找到具体单据。",
+    steps:["切换“厂家往来 / 个人往来”，查看各自的待结金额。","用“未结清 / 已结清”和搜索框筛选账单。","点任意票根进入详情，或点右下角“记一笔”。"],
+    actions:[{label:"演示：新增一张单据",to:"form"},{label:"演示：查看宏远建材",party:"宏远建材"}]
+  },
+  detail:{
+    tag:"DETAIL · 账单详情",
+    title:"一张单据，所有信息都在这里",
+    desc:"详情页明确展示总额、已付和剩余金额，并把历次收付款按时间列出来，便于逐笔核对。",
+    steps:["查看单据基础资料与收付款记录。","点击“记收款”登记新到账款项。","点击“改单”可修改信息，也可删除单据。"],
+    actions:[{label:"演示：登记一笔收款",payment:true},{label:"返回首页账单",to:"home"}]
+  },
+  party:{
+    tag:"PARTY · 对象资料",
+    title:"同一个人或厂家的账，集中看",
+    desc:"从汇总进入某个对象后，可以看到其名下所有单据、总额和总欠款，避免在账单之间来回找。",
+    steps:["查看该对象名下的总应收、已收和待收。","在下方单据列表中核对每一张票根。","可直接新增账单或继续登记收款。"],
+    actions:[{label:"新增该对象账单",partyForm:true},{label:"返回汇总台账",to:"summary"}]
+  },
+  summary:{
+    tag:"SUMMARY · 汇总台账",
+    title:"按对象归集，优先处理大额",
+    desc:"汇总页把同一对象的单据合并，并按待结金额从高到低排列，适合月底对账。",
+    steps:["切换厂家或个人往来。","查看每个对象的单据数与待结金额。","点击一行进入对象资料，查看名下全部单据。"],
+    actions:[{label:"演示：查看宏远建材",party:"宏远建材"},{label:"返回首页",to:"home"}]
+  },
+  form:{
+    tag:"FORM · 新增单据",
+    title:"最少字段，快速记清一笔",
+    desc:"对象、事项、日期与总金额是必填项；首笔已付和备注为选填，减少日常记账负担。",
+    steps:["选择这笔往来属于厂家还是个人。","选择对象和日期，再填写品名数量与总金额。","如有首笔已付款，可在保存前一并填写。"],
+    actions:[{label:"返回首页账单",to:"home"},{label:"查看汇总台账",to:"summary"}]
+  },
+  settings:{
+    tag:"SETTINGS · 设置",
+    title:"保持简单，数据先留在本机",
+    desc:"设置页只保留必要选项，并清楚说明当前原型的本地数据方式与重置入口。",
+    steps:["查看当前账本与数据保存说明。","原型中的修改只存在于当前浏览器会话。","点击“重置演示数据”可恢复初始状态。"],
+    actions:[{label:"回到首页继续演示",to:"home"},{label:"新建一张单据",to:"form"}]
+  }
+};
+
+const icons = {
+  search:'<svg class="icon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>',
+  plus:'<svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  book:'<svg class="icon" viewBox="0 0 24 24"><path d="M5 3.5h14v18l-3-2-2.5 2-3-2-2.5 2-3-2z"/><path d="M8.5 8h7M8.5 12h5"/></svg>',
+  chart:'<svg class="icon" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+  settings:'<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg>',
+  arrow:'<svg class="icon" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>',
+  wallet:'<svg class="icon" viewBox="0 0 24 24"><path d="M4 7.5h14.5a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18V6A2 2 0 0 1 5.5 4H17"/><path d="M16 12h4v4h-4a2 2 0 0 1 0-4z"/></svg>',
+  check:'<svg class="icon" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>',
+  user:'<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.5-4 3-6 7-6s6.5 2 7 6"/></svg>',
+  card:'<svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg>',
+  shield:'<svg class="icon" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.5 2.8 7.8 7.5 9.5 4.7-1.7 7.5-5 7.5-9.5V6z"/><path d="m8.5 12 2.3 2.3 4.7-5"/></svg>',
+  receipt:'<svg class="icon" viewBox="0 0 24 24"><path d="M6 3.5h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>',
+  calendar:'<svg class="icon" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="15" rx="2"/><path d="M7.5 3v5M16.5 3v5M3.5 10h17"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg>'
+};
+
+let bills = clone(initialBills);
+let state = {
+  view:"home",
+  backView:"home",
+  side:"manufacturer",
+  filter:"all",
+  query:"",
+  billId:null,
+  party:null,
+  editId:null,
+  formSide:"manufacturer",
+  formParty:"",
+  sheet:null,
+  sheetBillId:null,
+  datePicker:null
+};
+let toastTimer = null;
+
+const app = document.getElementById("app");
+const pageList = document.getElementById("pageList");
+const guide = document.getElementById("guide");
+
+function clone(value){return JSON.parse(JSON.stringify(value));}
+function esc(value){return String(value ?? "").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+function money(value){return Number(value).toLocaleString("zh-CN",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function personOf(party){return parties[party]||{contact:"未填写联系方式",terms:"未设置结算方式",initial:party.slice(0,1)};}
+function totals(list){
+  return list.reduce((sum,bill)=>{sum.total+=bill.total;sum.paid+=bill.paid;return sum;},{total:0,paid:0});
+}
+function sideBills(side=state.side){return bills.filter(bill=>bill.side===side);}
+function currentBill(){return bills.find(bill=>bill.id===state.billId);}
+function remaining(bill){return Math.max(0,bill.total-bill.paid);}
+function sideLabels(side=state.side){
+  return side==="manufacturer"
+    ?{name:"厂家往来",desc:"厂家应结给我",due:"待收",paid:"已收",total:"应收合计",action:"记收款"}
+    :{name:"个人往来",desc:"我应结算给个人",due:"待付",paid:"已付",total:"应付合计",action:"记付款"};
+}
+
+function seal(){
+  return `<span class="mini-seal">${icons.book}</span>`;
+}
+
+function billCard(bill){
+  const due=remaining(bill);
+  const ratio=bill.total?Math.min(100,Math.round(bill.paid/bill.total*100)):0;
+  const words=sideLabels(bill.side);
+  return `
+    <button class="bill-card" type="button" data-bill="${esc(bill.id)}">
+      <span class="bill-line">
+        <span class="code">${esc(bill.id)}</span>
+        <span class="tag ${due===0?"paid":"due"}">${due===0?"已结清":(bill.paid>0?"部分结清":"未结清")}</span>
+      </span>
+      <span class="bill-main">
+        <span class="bill-name"><b>${esc(bill.party)}</b><small>${esc(bill.item)} · ${esc(bill.date)}</small></span>
+        <span class="bill-amount"><small>${words.due}</small><b class="${due===0?"zero":""}">¥${money(due)}</b></span>
+      </span>
+      <span class="bill-foot">
+        <span>${words.total} <b>${money(bill.total)}</b></span>
+        <span>${words.paid} <b>${money(bill.paid)}</b></span>
+        <span class="tiny-progress"><i style="width:${ratio}%"></i></span>
+      </span>
+    </button>`;
+}
+
+function bottomNav(active){
+  return `
+    <nav class="bottom-nav">
+      <button type="button" class="${active==="home"?"active":""}" data-go="home">${icons.book}<span>账单</span></button>
+      <button type="button" class="${active==="summary"?"active":""}" data-go="summary">${icons.chart}<span>汇总</span></button>
+      <button type="button" class="${active==="settings"?"active":""}" data-go="settings">${icons.settings}<span>设置</span></button>
+    </nav>`;
+}
+
+function homeListHtml(){
+  let list=sideBills().filter(bill=>{
+    if(state.filter==="due"&&remaining(bill)===0)return false;
+    if(state.filter==="paid"&&remaining(bill)!==0)return false;
+    const q=state.query.trim().toLowerCase();
+    if(q&&![bill.party,bill.item,bill.id,bill.note].join(" ").toLowerCase().includes(q))return false;
+    return true;
+  }).sort((a,b)=>b.date.localeCompare(a.date));
+  if(!list.length){
+    return `<div class="empty-state"><b>没有找到相关单据</b><p>可以换一个关键词，或点右下角“记一笔”新增记录。</p></div>`;
+  }
+  return list.map(billCard).join("");
+}
+
+function viewHome(){
+  const list=sideBills();
+  const sum=totals(list);
+  const due=sum.total-sum.paid;
+  const words=sideLabels();
+  const rate=sum.total?Math.round(sum.paid/sum.total*100):0;
+  return `
+    <div class="view">
+      <div class="view-scroll">
+        <header class="hero">
+          <div class="hero-content">
+            <div class="topline">
+              <span class="mini-brand">${seal()}存销</span>
+              <span class="month-pill">2026 · 12</span>
+            </div>
+            <h2>往来账本</h2>
+            <p>每一笔都记清，每一次结算都有据。</p>
+          </div>
+        </header>
+        <section class="summary-card">
+          <div class="summary-top">
+            <span class="round-icon">${icons.wallet}</span>
+            <div class="grow"><div class="eyebrow">THIS MONTH · 本月概览</div><b>${words.desc}</b></div>
+            <span class="soft-pill">${list.length} 张单据</span>
+          </div>
+          <div class="hero-amount"><small>¥</small><strong>${money(due)}</strong><span>${words.due}合计</span></div>
+          <div class="progress"><i style="width:${rate}%"></i></div>
+          <div class="stat-grid">
+            <div><em>${words.total}</em><b>${money(sum.total)}</b></div>
+            <div><em>${words.paid}合计</em><b>${money(sum.paid)}</b></div>
+            <div><em>结清进度</em><b>${rate}%</b></div>
+          </div>
+        </section>
+        <div class="content-pad">
+          <div class="segment" aria-label="往来类型">
+            <button type="button" class="${state.side==="manufacturer"?"active":""}" data-side="manufacturer">厂家往来</button>
+            <button type="button" class="${state.side==="personal"?"active":""}" data-side="personal">个人往来</button>
+          </div>
+          <label class="search-box">
+            ${icons.search}
+            <input type="search" value="${esc(state.query)}" data-search placeholder="搜厂家 / 个人 / 单号 / 品名" aria-label="搜索账单">
+          </label>
+          <div class="chips">
+            <button type="button" class="chip ${state.filter==="all"?"active":""}" data-filter="all">全部</button>
+            <button type="button" class="chip ${state.filter==="due"?"active":""}" data-filter="due">未结清</button>
+            <button type="button" class="chip ${state.filter==="paid"?"active":""}" data-filter="paid">已结清</button>
+          </div>
+          <div class="list-meta"><b>单据列表</b><span id="billCount">${list.length} VOUCHERS</span></div>
+          <div class="bill-list" id="homeBillList">${homeListHtml()}</div>
+        </div>
+      </div>
+      <button class="fab" type="button" data-new-bill><i>+</i>记一笔</button>
+      ${bottomNav("home")}
+    </div>`;
+}
+
+function heroHeader(kicker,title,{back=false,badge=""}={}){
+  return `
+    <header class="hero">
+      <div class="hero-content">
+        <div class="topline">
+          <span class="mini-brand">${back?`<button class="back-button" type="button" data-back>${icons.arrow}</button>`:seal()} ${back?"":esc(kicker)}</span>
+          ${badge?`<span class="month-pill">${esc(badge)}</span>`:`<span class="month-pill">2026 · 12</span>`}
+        </div>
+        <h2>${esc(title)}</h2>
+      </div>
+    </header>`;
+}
+
+function viewDetail(){
+  const bill=currentBill();
+  if(!bill)return viewHome();
+  const words=sideLabels(bill.side);
+  const due=remaining(bill);
+  const rate=bill.total?Math.round(bill.paid/bill.total*100):0;
+  const payments=[...bill.payments].sort((a,b)=>b.date.localeCompare(a.date));
+  return `
+    <div class="view">
+      <div class="view-scroll">
+        ${heroHeader("账单详情","账单详情",{back:true,badge:words.name})}
+        <div class="subpage">
+          <section class="detail-hero">
+            <div class="detail-title">
+              <span class="round-icon orange">${icons.receipt}</span>
+              <div class="grow"><div class="eyebrow">${esc(bill.id)}</div><h3>${esc(bill.party)} · ${esc(bill.item)}</h3><p>${esc(bill.date)}</p></div>
+              <span class="tag ${due===0?"paid":"due"}">${due===0?"已结清":(bill.paid>0?"部分结清":"未结清")}</span>
+            </div>
+            <div class="hero-amount"><small>¥</small><strong>${money(due)}</strong><span>${words.due}</span></div>
+            <div class="progress"><i style="width:${rate}%"></i></div>
+            <div class="stat-grid">
+              <div><em>${words.total}</em><b>${money(bill.total)}</b></div>
+              <div><em>${words.paid}</em><b>${money(bill.paid)}</b></div>
+              <div><em>结清进度</em><b>${rate}%</b></div>
+            </div>
+          </section>
+
+          <div class="section-title"><b>单据信息</b><span>DETAILS</span></div>
+          <section class="info-card">
+            <div class="kv"><span>往来对象</span><b>${esc(bill.party)}</b></div>
+            <div class="kv"><span>入账日期</span><b>${esc(bill.date)}</b></div>
+            <div class="kv"><span>品名 / 数量</span><b>${esc(bill.item)}</b></div>
+            <div class="kv"><span>备注</span><b>${esc(bill.note||"无备注")}</b></div>
+          </section>
+
+          <div class="section-title"><b>${words.action.replace("记","收付款")}记录</b><span>${String(payments.length).padStart(2,"0")} 笔</span></div>
+          <div class="payment-list">
+            ${payments.length?payments.map(payment=>`
+              <div class="payment-card">
+                <span class="payment-dot">${icons.check}</span>
+                <div class="grow"><b>${esc(payment.method)}${payment.note?` · ${esc(payment.note)}`:""}</b><small>${esc(payment.date)}</small></div>
+                <strong>+${money(payment.amount)}</strong>
+              </div>`).join(""):`<div class="empty-state"><b>还没有${words.action}记录</b><p>点击下方按钮登记第一笔款项。</p></div>`}
+          </div>
+
+          <div class="action-row">
+            <button class="button white" type="button" data-edit-bill>改单</button>
+            <button class="button danger" type="button" data-delete-bill>删除</button>
+            <button class="button orange grow2" type="button" data-pay-bill ${due===0?"disabled":""}>${due===0?"已结清":words.action}</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function partyRecords(name){
+  const related=bills.filter(bill=>bill.party===name);
+  const side=related[0]?.side||state.side;
+  const metadata=personOf(name);
+  const sum=totals(related);
+  return {related,side,metadata,sum,due:sum.total-sum.paid};
+}
+
+function viewParty(){
+  const name=state.party;
+  const data=partyRecords(name);
+  const words=sideLabels(data.side);
+  const rate=data.sum.total?Math.round(data.sum.paid/data.sum.total*100):0;
+  return `
+    <div class="view">
+      <div class="view-scroll">
+        <header class="hero">
+          <div class="hero-content">
+            <div class="topline">
+              <button class="back-button" type="button" data-back>${icons.arrow}</button>
+              <span class="month-pill">${words.name}</span>
+            </div>
+            <div class="party-hero">
+              <span class="avatar">${esc(data.metadata.initial)}</span>
+              <div><h3>${esc(name)}</h3><p>${esc(data.metadata.contact)} · ${esc(data.metadata.terms)}</p></div>
+            </div>
+          </div>
+        </header>
+        <div class="subpage">
+          <section class="detail-hero party-summary">
+            <div class="summary-top">
+              <span class="round-icon orange">${icons.wallet}</span>
+              <div class="grow"><div class="eyebrow">TOTAL OUTSTANDING</div><b>${words.due} · 名下 ${data.related.length} 张单据</b></div>
+            </div>
+            <div class="hero-amount"><small>¥</small><strong>${money(data.due)}</strong><span>尚未结清</span></div>
+            <div class="progress"><i style="width:${rate}%"></i></div>
+            <div class="stat-grid">
+              <div><em>${words.total}</em><b>${money(data.sum.total)}</b></div>
+              <div><em>${words.paid}</em><b>${money(data.sum.paid)}</b></div>
+              <div><em>名下单据</em><b>${String(data.related.length).padStart(2,"0")}</b></div>
+            </div>
+            <div class="action-row">
+              <button class="button grow" type="button" data-party-new>新增账单</button>
+              <button class="button orange grow" type="button" data-party-pay ${data.due===0?"disabled":""}>${data.due===0?"已结清":`批量${words.action}`}</button>
+            </div>
+          </section>
+          <div class="section-title"><b>名下单据</b><span>${data.related.length} VOUCHERS</span></div>
+          <div class="bill-list">${data.related.sort((a,b)=>b.date.localeCompare(a.date)).map(billCard).join("")}</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function partyRows(side){
+  const map={};
+  sideBills(side).forEach(bill=>{
+    if(!map[bill.party])map[bill.party]={party:bill.party,count:0,total:0,paid:0};
+    map[bill.party].count++;
+    map[bill.party].total+=bill.total;
+    map[bill.party].paid+=bill.paid;
+  });
+  return Object.values(map).map(item=>({...item,due:item.total-item.paid})).sort((a,b)=>b.due-a.due||b.total-a.total);
+}
+
+function viewSummary(){
+  const sum=totals(sideBills());
+  const due=sum.total-sum.paid;
+  const words=sideLabels();
+  const rows=partyRows(state.side);
+  const dueShare=sum.total?Math.max(4,Math.round(due/sum.total*100)):0;
+  return `
+    <div class="view">
+      <div class="view-scroll">
+        ${heroHeader("往来汇总","往来汇总")}
+        <div class="subpage" style="padding-top:0">
+          <section class="detail-hero">
+            <div class="summary-top">
+              <span class="round-icon">${icons.chart}</span>
+              <div class="grow"><div class="eyebrow">ALL PARTIES · ${rows.length} 个对象</div><b>${words.due}高的排在前面</b></div>
+              <span class="soft-pill">${sideBills().length} 张</span>
+            </div>
+            <div class="hero-amount"><small>¥</small><strong>${money(due)}</strong><span>${words.due}合计</span></div>
+            <div class="summary-bar"><i style="flex:${dueShare}"></i><i style="flex:${100-dueShare}"></i></div>
+          </section>
+          <div class="summary-toolbar">
+            <div class="segment">
+              <button type="button" class="${state.side==="manufacturer"?"active":""}" data-side="manufacturer">厂家往来</button>
+              <button type="button" class="${state.side==="personal"?"active":""}" data-side="personal">个人往来</button>
+            </div>
+          </div>
+          <div class="section-title"><b>对象台账</b><span>LEDGER</span></div>
+          <div class="ledger">
+            ${rows.map((row,index)=>`
+              <button class="ledger-row" type="button" data-party="${esc(row.party)}">
+                <span class="ledger-index">${String(index+1).padStart(2,"0")}</span>
+                <span><b>${esc(row.party)}</b><small>${row.count} 张单据 · ${words.total} ${money(row.total)}</small></span>
+                <span class="ledger-money"><small>${words.due}</small><b class="${row.due===0?"zero":""}">${money(row.due)}</b></span>
+              </button>`).join("")}
+            <div class="ledger-total"><span>全部 ${sideBills().length} 张单据 · ${words.total}</span><b>¥ ${money(sum.total)}</b></div>
+          </div>
+        </div>
+      </div>
+      ${bottomNav("summary")}
+    </div>`;
+}
+
+function viewForm(){
+  const editing=bills.find(bill=>bill.id===state.editId);
+  const side=editing?editing.side:state.formSide;
+  const words=sideLabels(side);
+  const bill=editing||{party:state.formParty||"",item:"",date:"2026-12-29",total:"",paid:"",note:""};
+  const partyNames=[...new Set(bills.filter(item=>item.side===side).map(item=>item.party))];
+  if(bill.party&&!partyNames.includes(bill.party))partyNames.unshift(bill.party);
+  const initialPaid=editing?bill.payments.length?"":String(bill.paid||""):(bill.paid===0?"":String(bill.paid||""));
+  return `
+    <div class="view">
+      <div class="view-scroll">
+        ${heroHeader("新增单据",editing?"修改单据":"记一笔",{back:true,badge:editing?"编辑中":"草稿"})}
+        <form class="form-shell" data-bill-form>
+          <div class="form-intro">保存后会自动归到对应对象名下，并更新首页与汇总金额。</div>
+          <div class="segment">
+            <button type="button" class="${side==="manufacturer"?"active":""}" data-form-side="manufacturer">厂家 · 应结给我</button>
+            <button type="button" class="${side==="personal"?"active":""}" data-form-side="personal">个人 · 我应付款</button>
+          </div>
+          <input type="hidden" name="side" value="${side}">
+          <div class="field">
+            <label for="party">${side==="manufacturer"?"厂家名称":"个人姓名"}<span>PARTY · 必填</span></label>
+            <input class="control" id="party" name="party" list="partyList" value="${esc(bill.party)}" placeholder="${side==="manufacturer"?"例如：宏远建材":"例如：陈师傅"}" required>
+            <datalist id="partyList">${partyNames.map(name=>`<option value="${esc(name)}"></option>`).join("")}</datalist>
+          </div>
+          <div class="field">
+            <label for="item">品名与数量 / 事项<span>ITEM · 必填</span></label>
+            <input class="control" id="item" name="item" value="${esc(bill.item)}" placeholder="${side==="manufacturer"?"例如：水泥 · 32 吨":"例如：搬运 · 3 次"}" required>
+          </div>
+          <div class="field field-row">
+            <div>
+              <label for="date">日期<span>DATE</span></label>
+              <button class="control date-control" id="date" type="button" data-open-date="billDate">
+                <span class="date-value" data-date-label="billDate">${esc(bill.date)}</span>${icons.calendar}
+              </button>
+              <input type="hidden" name="date" value="${esc(bill.date)}" data-date-value="billDate">
+            </div>
+            <div>
+              <label for="paid">${editing?"累计"+words.paid:words.paid+"（选填）"}<span>PAID</span></label>
+              <input class="control" id="paid" name="paid" type="number" min="0" step="0.01" value="${esc(editing?bill.paid:initialPaid)}" placeholder="0.00">
+            </div>
+          </div>
+          <div class="field">
+            <label for="total">${words.total}（元）<span>AMOUNT · 必填</span></label>
+            <div class="money-control"><span>¥</span><input class="control" id="total" name="total" type="number" min="0.01" step="0.01" value="${esc(bill.total)}" placeholder="0.00" required></div>
+          </div>
+          <div class="field">
+            <label for="note">备注<span>NOTE · 选填</span></label>
+            <textarea class="control" id="note" name="note" placeholder="例如：含运费，卸货到仓库">${esc(bill.note)}</textarea>
+          </div>
+          <p class="field-help">${side==="manufacturer"?"“已收”表示这笔往来中已经向厂家收到的金额。":"“已付”表示这笔往来中已经向个人支付的金额。"}保存后仍可在详情页继续登记。</p>
+          <div class="form-actions">
+            <button class="button white grow" type="button" data-cancel-form>取消</button>
+            <button class="button orange grow2" type="submit">${editing?"保存修改":"保存单据"}</button>
+          </div>
+        </form>
+      </div>
+    </div>`;
+}
+
+function viewSettings(){
+  return `
+    <div class="view">
+      <div class="view-scroll">
+        ${heroHeader("设置","设置")}
+        <div class="subpage">
+          <div class="info-card" style="padding:13px">
+            <div class="summary-top">
+              <span class="avatar" style="width:44px;height:44px;font-size:17px;box-shadow:none;background:var(--aqua-soft)">存</span>
+              <div class="grow"><b style="font-size:13px">我的账本</b><span style="display:block;margin-top:3px;color:var(--muted);font-size:9px">本地原型 · 默认币种 ¥ CNY</span></div>
+              <span class="tag paid">已同步</span>
+            </div>
+          </div>
+          <div class="section-title"><b>偏好设置</b><span>PREFERENCES</span></div>
+          <div class="settings-card"><span class="round-icon">${icons.card}</span><div class="grow"><b>默认记账类型</b><p>新建单据时优先显示</p></div><span class="value">${state.side==="manufacturer"?"厂家往来":"个人往来"}</span></div>
+          <div class="settings-card"><span class="round-icon">${icons.chart}</span><div class="grow"><b>金额显示</b><p>两位小数，千位分隔</p></div><span class="value">¥ 1,200.00</span></div>
+          <div class="settings-card"><span class="round-icon orange">${icons.receipt}</span><div class="grow"><b>单号规则</b><p>自动按日期生成，不需要手动填写</p></div><span class="value">NO.日期-序号</span></div>
+          <div class="section-title"><b>数据说明</b><span>DATA</span></div>
+          <div class="settings-card"><span class="round-icon">${icons.shield}</span><div class="grow"><b>当前为单文件原型</b><p>操作数据保存在当前页面的内存中，刷新后恢复初始示例。</p></div></div>
+          <div class="action-row"><button class="button white grow" type="button" data-reset>重置全部演示数据</button><button class="button grow" type="button" data-go="home">返回账单</button></div>
+        </div>
+      </div>
+      ${bottomNav("settings")}
+    </div>`;
+}
+
+function sheetHtml(){
+  if(!state.sheet)return "";
+  if(state.sheet==="delete"){
+    return `
+      <div class="overlay" data-close-sheet></div>
+      <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+        <div class="sheet-grip"></div>
+        <div class="sheet-head"><div><h3 id="sheetTitle">删除这张单据？</h3><p>删除后，首页和汇总金额会同步更新。</p></div><button class="sheet-close" type="button" data-close-sheet aria-label="关闭">×</button></div>
+        <div class="sheet-actions"><button class="button white grow" type="button" data-close-sheet>暂不删除</button><button class="button danger grow" type="button" data-confirm-delete>确认删除</button></div>
+      </section>`;
+  }
+  const bill=bills.find(item=>item.id===state.sheetBillId);
+  if(!bill)return "";
+  const words=sideLabels(bill.side);
+  return `
+    <div class="overlay" data-close-sheet></div>
+    <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <div class="sheet-grip"></div>
+      <div class="sheet-head">
+        <div><h3 id="sheetTitle">${words.action}</h3><p>${esc(bill.party)} · 还需${words.due} ¥${money(remaining(bill))}</p></div>
+        <button class="sheet-close" type="button" data-close-sheet aria-label="关闭">×</button>
+      </div>
+      <form data-payment-form>
+        <input type="hidden" name="billId" value="${esc(bill.id)}">
+        <div class="field sheet-amount">
+          <label for="paymentAmount">本次金额<span>AMOUNT</span></label>
+          <div class="money-control"><span>¥</span><input class="control" id="paymentAmount" name="amount" type="number" min="0.01" max="${remaining(bill)}" step="0.01" value="${remaining(bill)}" required></div>
+        </div>
+        <div class="field field-row">
+          <div>
+            <label for="paymentDate">日期<span>DATE</span></label>
+            <button class="control date-control" id="paymentDate" type="button" data-open-date="paymentDate">
+              <span class="date-value" data-date-label="paymentDate">2026-12-29</span>${icons.calendar}
+            </button>
+            <input type="hidden" name="date" value="2026-12-29" data-date-value="paymentDate">
+          </div>
+          <div><label for="method">方式<span>METHOD</span></label><select class="control" id="method" name="method"><option>银行转账</option><option>微信</option><option>现金</option><option>其他</option></select></div>
+        </div>
+        <div class="field"><label for="paymentNote">备注<span>OPTIONAL</span></label><input class="control" id="paymentNote" name="note" placeholder="例如：尾款"></div>
+        <button class="button orange" style="width:100%;margin-top:14px" type="submit">确认${words.action}</button>
+      </form>
+    </section>`;
+}
+
+function toastHtml(){
+  return state.toast?`<div class="toast">${esc(state.toast)}</div>`:"";
+}
+
+function pad2(number){return String(number).padStart(2,"0");}
+
+function validDate(value){
+  const match=String(value||"").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(!match)return "";
+  const year=Number(match[1]);
+  const month=Number(match[2]);
+  const day=Number(match[3]);
+  const date=new Date(Date.UTC(year,month-1,day));
+  return date.getUTCFullYear()===year&&date.getUTCMonth()===month-1&&date.getUTCDate()===day
+    ?`${year}-${pad2(month)}-${pad2(day)}`:"";
+}
+
+function openDatePicker(target){
+  const hidden=app.querySelector(`[data-date-value="${target}"]`);
+  const value=validDate(hidden?.value)||"2026-12-29";
+  const [year,month]=value.split("-").map(Number);
+  state.datePicker={target,value,viewYear:year,viewMonth:month};
+  renderDatePicker();
+}
+
+function renderDatePicker(){
+  const picker=state.datePicker;
+  const mount=document.getElementById("datePickerMount");
+  if(!picker||!mount)return;
+  const {viewYear:year,viewMonth:month}=picker;
+  const firstWeekday=(new Date(year,month-1,1).getDay()+6)%7;
+  const daysInMonth=new Date(year,month,0).getDate();
+  const cells=Array.from({length:42},(_,index)=>{
+    const day=index-firstWeekday+1;
+    if(day<1||day>daysInMonth)return '<span aria-hidden="true"></span>';
+    const value=`${year}-${pad2(month)}-${pad2(day)}`;
+    const selected=picker.value===value;
+    const today=value==="2026-12-29";
+    return `<button class="date-cell ${selected?"selected":""} ${today?"today":""}" type="button" data-date-day="${value}" aria-label="${year}年${month}月${day}日" aria-pressed="${selected}">${day}</button>`;
+  }).join("");
+  mount.innerHTML=`
+    <button class="date-dialog-backdrop" type="button" data-close-date aria-label="关闭日期选择器"></button>
+    <section class="date-dialog" role="dialog" aria-modal="true" aria-labelledby="dateDialogTitle">
+      <div class="date-dialog-head">
+        <div><h3 id="dateDialogTitle">选择日期</h3><p>点击日历中的日期，再点“确定”</p></div>
+        <button class="sheet-close" type="button" data-close-date aria-label="关闭">×</button>
+      </div>
+      <div class="calendar-month">
+        <button class="calendar-nav" type="button" data-date-step="-1" aria-label="上一个月">‹</button>
+        <b>${year} 年 ${month} 月</b>
+        <button class="calendar-nav" type="button" data-date-step="1" aria-label="下一个月">›</button>
+      </div>
+      <div class="calendar-week" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+      <div class="calendar-grid">${cells}</div>
+      <div class="date-dialog-foot">
+        <span class="date-picked">已选择 <b data-picked-date>${picker.value}</b></span>
+        <span class="date-dialog-actions">
+          <button class="button white" type="button" data-close-date>取消</button>
+          <button class="button" type="button" data-date-confirm>确定</button>
+        </span>
+      </div>
+    </section>`;
+}
+
+function closeDatePicker(){
+  state.datePicker=null;
+  const mount=document.getElementById("datePickerMount");
+  if(mount)mount.innerHTML="";
+}
+
+function confirmDatePicker(){
+  const picker=state.datePicker;
+  if(!picker)return;
+  const hidden=app.querySelector(`[data-date-value="${picker.target}"]`);
+  const label=app.querySelector(`[data-date-label="${picker.target}"]`);
+  if(hidden)hidden.value=picker.value;
+  if(label)label.textContent=picker.value;
+  closeDatePicker();
+}
+
+function render(){
+  const renderers={home:viewHome,detail:viewDetail,party:viewParty,summary:viewSummary,form:viewForm,settings:viewSettings};
+  state.datePicker=null;
+  app.innerHTML=(renderers[state.view]||viewHome)()+sheetHtml()+'<div id="datePickerMount"></div>'+toastHtml();
+  renderPageList();
+  renderGuide();
+}
+
+function activePageKey(){
+  if(["detail","payment"].includes(state.view))return "home";
+  if(state.view==="party")return "summary";
+  return state.view;
+}
+
+function renderPageList(){
+  const active=activePageKey();
+  pageList.innerHTML=pages.map(page=>`
+    <button class="page-button ${active===page.key?"active":""}" type="button" data-page="${page.key}">
+      <span class="num">${page.num}</span>
+      <span><b>${page.title}</b><small>${page.sub}</small></span>
+      <span class="arrow">›</span>
+    </button>`).join("");
+}
+
+function renderGuide(){
+  let key=state.view;
+  if(["detail","payment"].includes(key))key="detail";
+  if(key==="party"&&state.party){
+    const data=partyRecords(state.party);
+    key="party";
+  }
+  const item=guides[key]||guides.home;
+  guide.innerHTML=`
+    <div class="current-badge">${item.tag}</div>
+    <h2>${item.title}</h2>
+    <p>${item.desc}</p>
+    <ol class="steps">${item.steps.map(step=>`<li>${step}</li>`).join("")}</ol>
+    <div class="guide-actions">
+      ${item.actions.map(action=>`<button class="guide-action" type="button" ${action.to?`data-jump="${action.to}"`:""} ${action.party?`data-jump-party="${esc(action.party)}"`:""} ${action.payment?`data-jump-payment`:""} ${action.partyForm?`data-jump-party-new`:""}><span>${action.label}</span><b>→</b></button>`).join("")}
+    </div>
+    <div class="data-note"><b>演示数据会联动</b><p>新增单据、登记收款或删除后，首页、详情、对象资料和汇总金额都会一起变化。</p></div>`;
+}
+
+function showToast(message){
+  state.toast=message;
+  render();
+  window.clearTimeout(toastTimer);
+  toastTimer=window.setTimeout(()=>{state.toast=null;const node=app.querySelector(".toast");if(node)node.remove();},2200);
+}
+
+function go(view,options={}){
+  if(view==="home")state.query=state.query||"";
+  if(view!=="form")state.editId=null;
+  if(view==="form"&&!options.keepFormSide){
+    state.formSide=state.side;
+    state.formParty=options.party||"";
+  }
+  state.view=view;
+  state.sheet=null;
+  try{history.replaceState(null,"",`#${view}`);}catch(error){}
+  render();
+  const scroll=app.querySelector(".view-scroll");
+  if(scroll)scroll.scrollTop=0;
+}
+
+function openBill(id){
+  state.backView=state.view==="party"?"party":"home";
+  state.billId=id;
+  go("detail");
+}
+
+function openParty(name){
+  state.party=name;
+  go("party");
+}
+
+function openPayment(id){
+  const bill=bills.find(item=>item.id===id);
+  if(!bill||remaining(bill)===0)return;
+  state.sheetBillId=id;
+  state.sheet="payment";
+  render();
+}
+
+function nextBillId(date){
+  const compact=(date||"2026-12-29").replaceAll("-","");
+  const prefix=`NO.${compact}-`;
+  const sameDay=bills.filter(bill=>bill.id.startsWith(prefix)).length+1;
+  const base=`${prefix}${String(sameDay).padStart(2,"0")}`;
+  if(!bills.some(bill=>bill.id===base))return base;
+  let index=sameDay+1;
+  while(bills.some(bill=>bill.id===`${prefix}${String(index).padStart(2,"0")}`))index++;
+  return `${prefix}${String(index).padStart(2,"0")}`;
+}
+
+function handleBillForm(form){
+  const data=new FormData(form);
+  const total=Number(data.get("total"));
+  let paid=Number(data.get("paid")||0);
+  const date=validDate(data.get("date"));
+  if(!Number.isFinite(total)||total<=0){showToast("请输入大于 0 的总金额");return;}
+  if(!Number.isFinite(paid)||paid<0){showToast("已结金额不能小于 0");return;}
+  if(paid>total){showToast(`${sideLabels(data.get("side")).paid}不能大于合计金额`);return;}
+  if(!date){showToast("请重新选择单据日期");return;}
+  const common={
+    party:String(data.get("party")||"").trim(),
+    side:String(data.get("side")||"manufacturer"),
+    item:String(data.get("item")||"").trim(),
+    date,
+    total,
+    paid,
+    note:String(data.get("note")||"").trim()
+  };
+  if(state.editId){
+    const bill=bills.find(item=>item.id===state.editId);
+    if(!bill)return;
+    Object.assign(bill,common);
+    state.billId=bill.id;
+    state.editId=null;
+    go("detail");
+    showToast("单据修改已保存");
+  }else{
+    const bill={id:nextBillId(common.date),...common,payments:[]};
+    if(common.paid>0){bill.payments.push({date:common.date,method:"初始登记",amount:common.paid,note:sideLabels(common.side).paid+"首笔"});}
+    bills.unshift(bill);
+    state.side=common.side;
+    state.filter="all";
+    state.query="";
+    state.formParty="";
+    go("home");
+    showToast("单据已保存，首页金额已更新");
+  }
+}
+
+function handlePayment(form){
+  const data=new FormData(form);
+  const bill=bills.find(item=>item.id===data.get("billId"));
+  const amount=Number(data.get("amount"));
+  const date=validDate(data.get("date"));
+  if(!bill)return;
+  if(!Number.isFinite(amount)||amount<=0){showToast("请输入大于 0 的金额");return;}
+  if(amount>remaining(bill)+0.001){showToast(`本次金额不能超过 ${money(remaining(bill))}`);return;}
+  if(!date){showToast("请重新选择收付款日期");return;}
+  bill.payments.push({date,method:String(data.get("method")),amount,note:String(data.get("note")||"").trim()});
+  bill.paid=Math.min(bill.total,bill.paid+amount);
+  state.billId=bill.id;
+  state.sheet=null;
+  render();
+  showToast(remaining(bill)===0?"款项已登记，单据已结清":"款项已登记，余额已更新");
+}
+
+function resetDemo(){
+  bills=clone(initialBills);
+  state={view:"home",backView:"home",side:"manufacturer",filter:"all",query:"",billId:null,party:null,editId:null,formSide:"manufacturer",formParty:"",sheet:null,sheetBillId:null,datePicker:null};
+  try{history.replaceState(null,"","#home");}catch(error){}
+  render();
+  showToast("演示数据已恢复");
+}
+
+app.addEventListener("click",event=>{
+  const target=event.target.closest("button,[data-close-sheet]");
+  if(!target||!app.contains(target))return;
+  if(target.dataset.openDate){
+    openDatePicker(target.dataset.openDate);
+    return;
+  }
+  if(target.hasAttribute("data-close-date")){
+    closeDatePicker();
+    return;
+  }
+  if(target.dataset.dateStep){
+    if(!state.datePicker)return;
+    const next=new Date(state.datePicker.viewYear,state.datePicker.viewMonth-1+Number(target.dataset.dateStep),1);
+    state.datePicker.viewYear=next.getFullYear();
+    state.datePicker.viewMonth=next.getMonth()+1;
+    renderDatePicker();
+    return;
+  }
+  if(target.dataset.dateDay){
+    if(!state.datePicker)return;
+    state.datePicker.value=target.dataset.dateDay;
+    const mount=document.getElementById("datePickerMount");
+    mount.querySelectorAll("[data-date-day]").forEach(button=>{
+      const selected=button.dataset.dateDay===state.datePicker.value;
+      button.classList.toggle("selected",selected);
+      button.setAttribute("aria-pressed",String(selected));
+    });
+    const picked=mount.querySelector("[data-picked-date]");
+    if(picked)picked.textContent=state.datePicker.value;
+    return;
+  }
+  if(target.hasAttribute("data-date-confirm")){
+    confirmDatePicker();
+    return;
+  }
+  if(target.hasAttribute("data-side")){
+    state.side=target.dataset.side;
+    state.filter="all";
+    state.query="";
+    state.formSide=state.side;
+    render();
+    return;
+  }
+  if(target.hasAttribute("data-filter")){
+    state.filter=target.dataset.filter;
+    render();
+    return;
+  }
+  if(target.dataset.bill){
+    openBill(target.dataset.bill);
+    return;
+  }
+  if(target.dataset.go){
+    state.side=state.side||"manufacturer";
+    go(target.dataset.go);
+    return;
+  }
+  if(target.hasAttribute("data-new-bill")){
+    state.editId=null;
+    state.formSide=state.side;
+    state.formParty="";
+    go("form",{keepFormSide:true});
+    return;
+  }
+  if(target.hasAttribute("data-back")){
+    if(state.view==="detail")go(state.backView==="party"&&state.party?"party":"home");
+    else if(state.view==="party")go("summary");
+    else if(state.view==="form")go("home");
+    else go("home");
+    return;
+  }
+  if(target.dataset.party){
+    openParty(target.dataset.party);
+    return;
+  }
+  if(target.hasAttribute("data-form-side")){
+    const form=app.querySelector("[data-bill-form]");
+    const current=new FormData(form);
+    state.formSide=target.dataset.formSide;
+    state.editId=null;
+    state.formParty=String(current.get("party")||"");
+    state.view="form";
+    render();
+    return;
+  }
+  if(target.hasAttribute("data-cancel-form")){
+    state.editId=null;
+    go("home");
+    return;
+  }
+  if(target.hasAttribute("data-edit-bill")){
+    state.editId=state.billId;
+    state.formSide=currentBill().side;
+    state.formParty=currentBill().party;
+    go("form",{keepFormSide:true});
+    return;
+  }
+  if(target.hasAttribute("data-pay-bill")){
+    openPayment(state.billId);
+    return;
+  }
+  if(target.hasAttribute("data-party-pay")){
+    const data=partyRecords(state.party);
+    const bill=data.related.filter(item=>remaining(item)>0).sort((a,b)=>remaining(b)-remaining(a))[0];
+    if(bill)openPayment(bill.id);
+    return;
+  }
+  if(target.hasAttribute("data-party-new")){
+    state.editId=null;
+    state.formSide=partyRecords(state.party).side;
+    state.formParty=state.party;
+    go("form",{keepFormSide:true});
+    return;
+  }
+  if(target.hasAttribute("data-delete-bill")){
+    state.sheetBillId=state.billId;
+    state.sheet="delete";
+    render();
+    return;
+  }
+  if(target.hasAttribute("data-confirm-delete")){
+    const bill=currentBill();
+    bills=bills.filter(item=>item.id!==bill.id);
+    state.side=bill.side;
+    state.sheet=null;
+    go("home");
+    showToast("单据已删除，相关金额已更新");
+    return;
+  }
+  if(target.hasAttribute("data-close-sheet")){
+    state.sheet=null;
+    render();
+    return;
+  }
+  if(target.hasAttribute("data-reset")){
+    resetDemo();
+  }
+});
+
+app.addEventListener("input",event=>{
+  if(!event.target.matches("[data-search]"))return;
+  state.query=event.target.value;
+  const list=document.getElementById("homeBillList");
+  if(list)list.innerHTML=homeListHtml();
+});
+
+app.addEventListener("submit",event=>{
+  if(event.target.matches("[data-bill-form]")){event.preventDefault();handleBillForm(event.target);}
+  if(event.target.matches("[data-payment-form]")){event.preventDefault();handlePayment(event.target);}
+});
+
+document.addEventListener("click",event=>{
+  const target=event.target.closest("button");
+  if(!target||app.contains(target))return;
+  if(target.dataset.page){
+    const page=target.dataset.page;
+    if(page==="form"){state.editId=null;state.formParty="";}
+    go(page);
+  }
+  if(target.hasAttribute("data-reset"))resetDemo();
+  if(target.dataset.jump){
+    if(target.dataset.jump==="form"){state.editId=null;state.formParty="";}
+    go(target.dataset.jump);
+  }
+  if(target.dataset.jumpParty)openParty(target.dataset.jumpParty);
+  if(target.hasAttribute("data-jump-payment")){
+    const bill=currentBill()||bills.find(item=>item.side===state.side&&remaining(item)>0);
+    if(bill)openPayment(bill.id);
+  }
+  if(target.hasAttribute("data-jump-party-new")){
+    state.editId=null;
+    state.formSide=partyRecords(state.party).side;
+    state.formParty=state.party;
+    go("form",{keepFormSide:true});
+  }
+});
+
+const initialHash=location.hash.slice(1);
+if(["home","summary","form","settings"].includes(initialHash)){
+  state.view=initialHash;
+  if(initialHash==="form")state.formSide=state.side;
+}
+render();
+</script>
+</body>
+</html>

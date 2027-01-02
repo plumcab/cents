@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>进销存记账 · 风格设计 v2（手账票根风）</title>
+<style>
+@font-face{font-family:"HS SC";src:url("fonts/HarmonyOS_Sans_SC_Regular.ttf");font-weight:400}
+@font-face{font-family:"HS SC";src:url("fonts/HarmonyOS_Sans_SC_Medium.ttf");font-weight:500}
+@font-face{font-family:"HS SC";src:url("fonts/HarmonyOS_Sans_SC_Bold.ttf");font-weight:700}
+
+:root{
+  --bg:#F2FAF8; --card:#FFFFFF;
+  --sea1:#8CE6E6; --sea2:#5ADCD2; --mint:#28BE96; --mint2:#14BE8C; --mintSoft:#D8F5EE;
+  --orange:#F06E3C; --orange2:#F0825A; --orangeSoft:#FDE6DC;
+  --lemon:#F0C040; --lemonSoft:#FBF0C8;
+  --ink:#2B3238; --ink2:#4A545C; --gray:#7C8890; --faint:#A9B4BA; --line:#E3EDEA;
+  --cn:"HS SC","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#E4EEEC;color:var(--ink);font-family:var(--cn);-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(rgba(40,190,150,.10) 1.5px,transparent 1.6px);background-size:22px 22px;padding:34px 26px 60px}
+.wrap{max-width:1720px;margin:0 auto}
+.en{font-family:var(--cn);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--gray);white-space:nowrap}
+
+/* 头部 */
+.head{margin-bottom:24px}
+.head p{font-size:14px;color:var(--ink2);line-height:1.8;max-width:960px;margin-top:14px}
+.head p b{color:var(--ink)}
+.sticker{display:inline-block;background:#fff;border-radius:14px;padding:10px 20px;font-size:23px;font-weight:700;
+  box-shadow:0 8px 20px rgba(20,140,120,.16);transform:rotate(-1.2deg)}
+.sticker small{display:block;font-size:10px;font-weight:500;letter-spacing:.2em;color:var(--mint);margin-bottom:2px}
+
+/* 规范：按课程四层 */
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px;margin-bottom:32px}
+.card{background:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 6px 18px rgba(20,140,120,.10)}
+.card h3{font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.card h3 i{width:20px;height:20px;border-radius:50%;background:var(--mint);color:#fff;font:700 11px/20px var(--cn);text-align:center;font-style:normal}
+.sw{display:flex;flex-wrap:wrap;gap:8px}
+.sw div{width:76px}
+.sw i{display:block;height:36px;border-radius:10px;border:1px solid var(--line)}
+.sw span{display:block;font-size:10px;color:var(--gray);margin-top:4px;line-height:1.35}
+.frow{display:flex;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:12.5px}
+.frow b{min-width:74px;font-weight:700}
+.frow span{color:var(--ink2)}
+.demo{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tip{font-size:12px;color:var(--gray);margin-top:10px;line-height:1.7}
+
+/* 通用件 */
+.pill{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 12px;border-radius:99px;background:#fff;
+  font-size:11px;font-weight:500;color:var(--ink);box-shadow:0 2px 6px rgba(20,140,120,.12)}
+.pill.mint{background:var(--mint);color:#fff}
+.pill.orange{background:var(--orange);color:#fff}
+.pill.line{background:var(--mintSoft);color:var(--mint2)}
+.tag{display:inline-block;font-size:10px;font-weight:700;padding:2px 9px;border-radius:99px}
+.tag.o{background:var(--orangeSoft);color:var(--orange)}
+.tag.m{background:var(--mintSoft);color:var(--mint2)}
+.tag.g{background:#EEF2F1;color:var(--gray)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;padding:0 18px;border-radius:12px;
+  font-size:14px;font-weight:700;color:#fff;background:linear-gradient(120deg,var(--mint),var(--mint2));
+  box-shadow:0 6px 14px rgba(20,190,140,.3)}
+.btn.o{background:linear-gradient(120deg,var(--orange2),var(--orange));box-shadow:0 6px 14px rgba(240,110,60,.28)}
+.btn.w{background:#fff;color:var(--ink);box-shadow:0 3px 10px rgba(20,140,120,.12)}
+.chip{display:inline-block;font-size:12px;padding:5px 13px;border-radius:99px;background:#fff;color:var(--ink2);border:1px solid var(--line)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.dots{display:flex;gap:5px;align-items:center}
+.dots i{width:9px;height:9px;border-radius:50%;background:#E1ECE9}
+.dots i.on{background:var(--mint)}
+.dots i.half{background:linear-gradient(90deg,var(--mint) 50%,#E1ECE9 50%)}
+.badge{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;color:#fff;
+  background:linear-gradient(140deg,var(--sea2),var(--mint))}
+.badge.o{background:linear-gradient(140deg,var(--orange2),var(--orange))}
+.badge svg{width:19px;height:19px;stroke:#fff;fill:none;stroke-width:1.8}
+.tape{position:absolute;top:-9px;left:20px;width:72px;height:19px;background:rgba(240,192,64,.72);transform:rotate(-3deg);z-index:2}
+
+/* 票根卡 */
+.tkw{filter:drop-shadow(0 5px 12px rgba(20,140,120,.10))}
+.tk{position:relative;background:#fff;border-radius:14px;padding:11px 16px;display:flex;gap:11px;align-items:center;
+  -webkit-mask:radial-gradient(circle at 0 50%,transparent 6px,#000 6.5px) , radial-gradient(circle at 100% 50%,transparent 6px,#000 6.5px);
+  -webkit-mask-composite:destination-in;mask-composite:intersect}
+.tk .m{flex:1;min-width:0}
+.tk .no{display:flex;align-items:center;gap:6px}
+.tk .no .en{font-size:9px;letter-spacing:.1em}
+.tk .nm{font-size:15px;font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk .nm em{font-style:normal;font-weight:400;color:var(--gray);font-size:13px}
+.tk .ft{display:flex;gap:11px;font-size:11px;color:var(--gray);margin-top:4px}
+.tk .ft b{font-weight:700;color:var(--ink2)}
+.tk .a{text-align:right;flex:none}
+.tk .a b{display:block;font-size:19px;font-weight:700;color:var(--orange);line-height:1.1}
+.tk .a b.z{color:var(--faint)}
+.tk .a .en{font-size:8px}
+.perf{border-top:2px dashed var(--line);margin:7px 0 6px}
+
+/* 手机 */
+.screens{display:flex;flex-wrap:wrap;gap:30px;align-items:flex-start}
+.pw{display:flex;flex-direction:column;gap:10px}
+.pw .cap{display:flex;align-items:center;gap:10px}
+.pw .cap b{font-size:15px;font-weight:700}
+.pw .cap .en{background:var(--ink);color:#fff;padding:2px 9px;border-radius:99px;font-size:9px}
+.phone{width:390px;height:844px;background:var(--bg);border-radius:26px;overflow:hidden;position:relative;
+  box-shadow:0 20px 46px rgba(20,120,100,.18);display:flex;flex-direction:column}
+.sea{position:absolute;left:0;right:0;top:0;height:150px;background:linear-gradient(180deg,var(--sea1),var(--sea2))}
+.sea svg{position:absolute;left:0;bottom:-1px;width:100%;height:26px}
+.cloud{position:absolute;background:#fff;border-radius:99px;opacity:.85}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.scr{position:relative;z-index:1;display:flex;flex-direction:column;height:100%;padding:14px 14px 0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.title{font-size:21px;font-weight:700;color:#fff;text-shadow:0 2px 6px rgba(20,120,100,.25);letter-spacing:.04em}
+.title small{display:block;font-size:10px;font-weight:500;letter-spacing:.2em;opacity:.9;margin-bottom:1px}
+.seg{display:flex;gap:8px;margin:12px 0 10px}
+.seg span{flex:1;height:36px;display:grid;place-items:center;border-radius:12px;font-size:13px;font-weight:700;background:rgba(255,255,255,.75);color:var(--ink2)}
+.seg span.on{background:var(--ink);color:#fff;box-shadow:0 4px 10px rgba(43,50,56,.25)}
+.panel{background:#fff;border-radius:18px;padding:14px;box-shadow:0 8px 20px rgba(20,140,120,.12);position:relative}
+.phead{display:flex;align-items:center;gap:10px}
+.phead .tt{flex:1;min-width:0}
+.ptitle{font-size:14px;font-weight:700;margin-top:1px}
+.big{display:flex;align-items:baseline;gap:3px;margin-top:8px}
+.big b{font-size:32px;font-weight:700;color:var(--orange);line-height:1}
+.big .cur{font-size:16px;font-weight:700;color:var(--orange)}
+.big .cap{font-size:11px;color:var(--gray);margin-left:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.grid3>div{background:var(--bg);border-radius:12px;padding:8px 10px}
+.grid3 b{display:block;font-size:16px;font-weight:700;margin-top:2px}
+.grid3 em{display:block;font-style:normal;font-size:11px;color:var(--gray)}
+.search{display:flex;align-items:center;gap:8px;height:38px;margin-top:10px;padding:0 14px;border-radius:99px;
+  background:#fff;font-size:13px;color:var(--faint);box-shadow:0 3px 8px rgba(20,140,120,.08)}
+.search svg{width:15px;height:15px;stroke:var(--mint);fill:none;stroke-width:1.8}
+.chips{display:flex;align-items:center;gap:7px;margin-top:10px}
+.chips .sp{flex:1}
+.lhead{display:flex;align-items:center;gap:8px;margin:13px 2px 8px}
+.lhead b{font-size:13px;font-weight:700}
+.lhead .sp{flex:1}
+.list{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:9px}
+.fab{position:absolute;right:14px;bottom:76px;z-index:3;height:46px;padding:0 20px;display:flex;align-items:center;gap:8px;
+  border-radius:99px;color:#fff;font-size:14px;font-weight:700;background:linear-gradient(120deg,var(--orange2),var(--orange));
+  box-shadow:0 10px 22px rgba(240,110,60,.35)}
+.fab i{width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.28);display:grid;place-items:center;font-style:normal}
+.nav{display:flex;height:64px;margin:0 -14px;background:#fff;border-top:1px solid var(--line);position:relative;z-index:2}
+.nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--faint);text-decoration:none}
+.nav a svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.6}
+.nav a.on{color:var(--mint2);font-weight:700}
+
+/* 表格 */
+table{width:100%;border-collapse:separate;border-spacing:0 7px}
+th{font-size:10px;font-weight:500;letter-spacing:.08em;color:var(--gray);text-align:right;padding:0 6px}
+th:first-child,td:first-child{text-align:left}
+td{background:#fff;padding:11px 6px;text-align:right;font-size:12px}
+td:first-child{border-radius:12px 0 0 12px;padding-left:12px}
+td:last-child{border-radius:0 12px 12px 0;padding-right:12px}
+tr.on td{background:#FFF8F3}
+td.n{font-weight:700;font-size:13px}
+td.z{color:var(--faint)}
+td.idx{color:var(--mint2);font-weight:700;width:26px}
+tr.tot td{background:var(--ink);color:#fff}
+tr.tot td.idx{color:#fff}
+
+/* 详情 */
+.hero{display:flex;align-items:center;gap:12px;margin-top:12px}
+.hero .av{width:54px;height:54px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:22px;font-weight:700;
+  color:var(--mint2);box-shadow:0 6px 14px rgba(20,140,120,.18);flex:none}
+.hero h2{font-size:21px;font-weight:700;color:#fff;text-shadow:0 2px 6px rgba(20,120,100,.25)}
+.hero .sub{font-size:12px;color:rgba(255,255,255,.92);margin-top:2px}
+.kv{display:flex;justify-content:space-between;font-size:12.5px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.kv span{color:var(--gray)}
+.kv b{font-weight:700}
+.acts{display:flex;gap:8px;margin-top:11px}
+.acts .btn{flex:1;height:38px;font-size:13px}
+
+/* 表单 */
+.field{margin-top:11px}
+.flabel{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.flabel b{font-size:12px;font-weight:700}
+.flabel .en{font-size:9px}
+.input{height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-radius:12px;
+  background:#fff;font-size:14px;box-shadow:0 3px 8px rgba(20,140,120,.08)}
+.input.ph{color:var(--faint)}
+.input.big{height:56px}
+.input.big b{font-size:27px;font-weight:700;color:var(--orange)}
+.input.area{height:64px;align-items:flex-start;padding-top:12px}
+.hint{font-size:11px;color:var(--gray);margin-top:8px;line-height:1.7}
+
+/* 启动页 */
+.splash{align-items:center;justify-content:center;text-align:center}
+.splash .seaFull{position:absolute;inset:0;background:linear-gradient(180deg,#8CE6E6 0%,#5ADCD2 45%,#28BE96 100%)}
+.splash .w1,.splash .w2{position:absolute;left:0;width:200%;height:60px}
+.splash .w1{bottom:120px;opacity:0;animation:wave 6s linear infinite,fin .8s .2s forwards}
+.splash .w2{bottom:70px;opacity:0;animation:wave 9s linear infinite reverse,fin .8s .5s forwards}
+@keyframes wave{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.splash .cl{position:absolute;background:#fff;border-radius:99px;opacity:0;animation:drift 9s ease-in-out infinite,fin .8s .3s forwards}
+@keyframes drift{50%{transform:translateX(-26px)}}
+.splash .core{position:relative;z-index:3;padding:0 28px}
+.splash .pop{opacity:0;animation:pop .7s .55s cubic-bezier(.34,1.56,.64,1) forwards}
+.splash .pop2{opacity:0;animation:pop .7s .85s cubic-bezier(.34,1.56,.64,1) forwards}
+.splash .pop3{opacity:0;animation:pop .7s 1.15s cubic-bezier(.34,1.56,.64,1) forwards}
+@keyframes pop{from{opacity:0;transform:scale(.7) translateY(18px)}to{opacity:1;transform:none}}
+.splash h1{font-size:36px;font-weight:700;color:var(--ink);letter-spacing:.08em}
+.splash .ticket{margin:18px auto 0;width:230px;background:#fff;border-radius:12px;padding:10px 14px;text-align:left;
+  box-shadow:0 8px 18px rgba(0,80,70,.18);position:relative}
+.splash .ticket .perf{margin:8px 0 6px}
+.splash .ticket .row{display:flex;justify-content:space-between;font-size:11px;color:var(--gray)}
+.splash .ticket .row b{color:var(--ink);font-weight:700}
+.splash .foot{position:absolute;left:0;right:0;bottom:34px;z-index:3;opacity:0;animation:fin .8s 1.5s forwards;color:#fff}
+@keyframes fin{to{opacity:1}}
+.splash{animation:out .55s 2.45s forwards}
+.into{position:absolute;inset:0;z-index:6;opacity:0;animation:intoIn .75s 2.6s forwards}
+.into .phone{width:100%;height:100%;border-radius:0;box-shadow:none}
+@keyframes out{to{opacity:0}}
+@keyframes intoIn{to{opacity:1}}
+.replay{position:absolute;right:12px;top:12px;z-index:10;font-size:11px;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.92);
+  border:0;cursor:pointer;color:var(--ink);font-family:var(--cn)}
+
+.impl{margin-top:38px;background:#fff;border-radius:18px;padding:20px 24px;box-shadow:0 6px 18px rgba(20,140,120,.10)}
+.impl h2{font-size:17px;font-weight:700;margin-bottom:10px}
+.impl li{font-size:13.5px;line-height:1.9;margin-left:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="head">
+    <div class="sticker"><small>DESIGN · V2 · 方案 B</small>进销存记账 · 手账票根风</div>
+    <p>和方案 A（白底钴蓝线稿）完全相反的一套：<b>明亮薄荷青 + 橙 + 柠黄</b>，圆角白卡、票根、印章、贴纸、胶带。
+      同样不照抄参考图 —— 账单做成<b>票根</b>（两侧缺口 + 齿孔线 + 票面金额），状态做成<b>印章</b>，
+      进度做成<b>圆点刻度</b>，装饰是<b>海面、云、波浪</b>，全部用 CSS/SVG 生成。
+      规范区按你给的那节设计课的四层来搭：<b>布局结构 → 配色 → 形状轮廓 → 材质细节</b>。</p>
+  </div>
+
+  <div class="spec">
+    <div class="card">
+      <h3><i>1</i>布局结构与构图</h3>
+      <div class="frow"><b>层次</b><span>海面带（氛围）→ 白色内容卡（信息）→ 票根列表（数据）→ 底部导航（操作）</span></div>
+      <div class="frow"><b>视觉重心</b><span>每屏只有一个大数字（未收/总欠款），用橙色，其余全部压成灰</span></div>
+      <div class="frow"><b>疏密</b><span>顶部海面留白大，列表区密集；卡片之间 9px，不贴边</span></div>
+      <div class="tip">参考图里最抢眼的是"天空/海面"的大留白 + 白卡浮在上面。这套先定这个骨架，再谈颜色。</div>
+    </div>
+
+    <div class="card">
+      <h3><i>2</i>配色（从参考视频取样）</h3>
+      <div class="sw">
+        <div><i style="background:#8CE6E6"></i><span>天青<br>#8CE6E6</span></div>
+        <div><i style="background:#5ADCD2"></i><span>海青<br>#5ADCD2</span></div>
+        <div><i style="background:#28BE96"></i><span>薄荷<br>#28BE96</span></div>
+        <div><i style="background:#F06E3C"></i><span>橙<br>#F06E3C</span></div>
+        <div><i style="background:#F0C040"></i><span>柠黄<br>#F0C040</span></div>
+        <div><i style="background:#2B3238"></i><span>墨<br>#2B3238</span></div>
+        <div><i style="background:#F2FAF8"></i><span>底<br>#F2FAF8</span></div>
+        <div><i style="background:#FFFFFF"></i><span>卡<br>#FFFFFF</span></div>
+      </div>
+      <div class="tip">整体配色＝薄荷青（冷、占面积），局部配色＝橙（只给金额和未结清），柠黄只做胶带和点缀。</div>
+    </div>
+
+    <div class="card">
+      <h3><i>3</i>形状与轮廓</h3>
+      <div class="frow"><b>统一圆角</b><span>卡 18 / 票根 14 / 按钮 12 / 胶囊 99</span></div>
+      <div class="frow"><b>统一图标</b><span>全部圆形徽章 + 白色线性图标</span></div>
+      <div class="frow"><b>票根</b><span>两侧半圆缺口 + 虚线齿孔，是这套的识别符号</span></div>
+      <div class="demo" style="margin-top:10px">
+        <span class="tag o">未结清</span><span class="tag m">已结清</span><span class="tag g">草稿</span>
+        <span class="dots"><i class="on"></i><i class="on"></i><i class="half"></i><i></i><i></i></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><i>4</i>材质与细节</h3>
+      <div class="frow"><b>投影</b><span>带色投影（青/橙），不用纯黑，边缘更软</span></div>
+      <div class="frow"><b>贴纸</b><span>标题轻微旋转 -1.2°，像贴上去的</span></div>
+      <div class="frow"><b>胶带</b><span>半透明柠黄，斜贴 3°</span></div>
+      <div class="frow"><b>动效</b><span>入场用回弹（scale .7→1），不用线性淡入</span></div>
+      <div class="demo" style="margin-top:10px">
+        <span class="btn">保存单据</span><span class="btn o">记一笔</span><span class="btn w">取消</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="screens">
+
+    <!-- 1 启动页 -->
+    <div class="pw">
+      <div class="cap"><span class="en">SCREEN 1</span><b>启动页 · 自动过渡</b><span class="en">splash</span></div>
+      <div class="phone" id="spPhone">
+        <button class="replay" onclick="replay()">重播</button>
+        <div class="scr splash">
+          <div class="seaFull"></div>
+          <svg class="w1" viewBox="0 0 800 60" preserveAspectRatio="none"><path d="M0 30 Q50 0 100 30 T200 30 T300 30 T400 30 T500 30 T600 30 T700 30 T800 30 V60 H0Z" fill="rgba(255,255,255,.28)"/></svg>
+          <svg class="w2" viewBox="0 0 800 60" preserveAspectRatio="none"><path d="M0 30 Q50 0 100 30 T200 30 T300 30 T400 30 T500 30 T600 30 T700 30 T800 30 V60 H0Z" fill="rgba(255,255,255,.42)"/></svg>
+          <div class="cl" style="top:96px;left:34px;width:92px;height:26px"></div>
+          <div class="cl" style="top:150px;right:40px;width:64px;height:20px"></div>
+          <div class="core">
+            <div class="pop"><span class="pill mint">LEDGER · 账本</span></div>
+            <div class="pop2" style="margin-top:14px">
+              <div class="sticker" style="padding:14px 26px"><h1>进销存记账</h1></div>
+            </div>
+            <div class="pop3">
+              <div class="ticket">
+                <div class="tape"></div>
+                <div class="row"><span>单据</span><b>05 张</b></div>
+                <div class="perf"></div>
+                <div class="row"><span>未收合计</span><b style="color:var(--orange)">¥ 17,600.00</b></div>
+                <div class="row" style="margin-top:3px"><span>版本</span><b>V1.0.0</b></div>
+              </div>
+            </div>
+          </div>
+          <div class="foot">
+            <div style="font-size:12px;letter-spacing:.2em">账目加载中</div>
+          </div>
+        </div>
+        <div class="into" id="into"></div>
+      </div>
+      <div class="tip">点开 App 直接进：海面升起 → 云飘入 → 标题贴纸弹入 → 票根弹出 → <b>自动淡入首页</b>，不用点。</div>
+    </div>
+
+    <!-- 2 首页 -->
+    <div class="pw">
+      <div class="cap"><span class="en">SCREEN 2</span><b>首页 · 账单</b><span class="en">fragment_home</span></div>
+      <div class="phone" id="homePhone">
+        <div class="sea">
+          <svg viewBox="0 0 390 26" preserveAspectRatio="none"><path d="M0 12 Q32 0 65 12 T130 12 T195 12 T260 12 T325 12 T390 12 V26 H0Z" fill="#F2FAF8"/></svg>
+        </div>
+        <div class="cloud" style="top:26px;right:120px;width:56px;height:16px"></div>
+        <div class="scr">
+          <div class="top">
+            <div class="title"><small>LEDGER</small>进销存记账</div>
+            <span class="pill">2026 · 12</span>
+          </div>
+
+          <div class="seg"><span class="on">入账 · 厂家</span><span>出账 · 个人</span></div>
+
+          <div class="panel">
+            <div class="tape"></div>
+            <div class="phead">
+              <span class="badge"><svg viewBox="0 0 24 24"><path d="M4 18l5-6 4 4 3-5 4 7z"/><path d="M4 6h16"/></svg></span>
+              <div class="tt">
+                <div class="en">INBOUND · SUMMARY</div>
+                <div class="ptitle">入账 · 厂家应付给我</div>
+              </div>
+              <span class="pill line">5 张单据</span>
+            </div>
+            <div class="big"><span class="cur">¥</span><b>17,600.00</b><span class="cap">未收合计</span></div>
+            <div class="dots" style="margin-top:9px"><i class="on"></i><i class="on"></i><i class="half"></i><i></i><i></i></div>
+            <div class="grid3">
+              <div><em>应付合计</em><b>41,250.00</b></div>
+              <div><em>已收合计</em><b>23,650.00</b></div>
+              <div><em>收款率</em><b>57%</b></div>
+            </div>
+          </div>
+
+          <div class="search">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-5-5"/></svg>
+            搜厂家 / 个人 / 单号 / 品名
+          </div>
+
+          <div class="chips">
+            <span class="chip on">全部</span><span class="chip">未结清</span><span class="chip">已结清</span>
+            <span class="sp"></span><span class="en">05 VOUCHERS</span>
+          </div>
+
+          <div class="lhead"><b>单据</b><span class="en">VOUCHER LIST</span><span class="sp"></span></div>
+
+          <div class="list">
+            <div class="tkw"><div class="tk">
+              <div class="m">
+                <div class="no"><span class="en">NO.20261218-01</span><span class="tag o">未结清</span></div>
+                <div class="nm">宏远建材 <em>· 水泥 32 吨</em></div>
+                <div class="dots" style="margin-top:5px"><i class="on"></i><i class="on"></i><i class="on"></i><i class="half"></i><i></i></div>
+                <div class="ft"><span>应付 <b>18,600.00</b></span><span>已收 <b>12,000.00</b></span></div>
+              </div>
+              <div class="a"><span class="en">未收</span><b>6,600.00</b></div>
+            </div></div>
+
+            <div class="tkw"><div class="tk">
+              <div class="m">
+                <div class="no"><span class="en">NO.20261216-02</span><span class="tag o">部分收</span></div>
+                <div class="nm">大成包装 <em>· 纸箱 500 个</em></div>
+                <div class="dots" style="margin-top:5px"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+                <div class="ft"><span>应付 <b>9,800.00</b></span><span>已收 <b>2,000.00</b></span></div>
+              </div>
+              <div class="a"><span class="en">未收</span><b>7,800.00</b></div>
+            </div></div>
+
+            <div class="tkw"><div class="tk">
+              <div class="m">
+                <div class="no"><span class="en">NO.20261205-03</span><span class="tag m">已结清</span></div>
+                <div class="nm">宏远建材 <em>· 钢筋 8 吨</em></div>
+                <div class="dots" style="margin-top:5px"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+                <div class="ft"><span>应付 <b>5,400.00</b></span><span>已收 <b>5,400.00</b></span></div>
+              </div>
+              <div class="a"><span class="en">未收</span><b class="z">0.00</b></div>
+            </div></div>
+          </div>
+
+          <div class="fab"><i>+</i>记一笔</div>
+
+          <div class="nav">
+            <a class="on"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>账单</a>
+            <a><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>汇总</a>
+            <a><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>设置</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 账单详情 -->
+    <div class="pw">
+      <div class="cap"><span class="en">SCREEN 3</span><b>账单详情 · 收付款记录</b><span class="en">activity_bill_detail</span></div>
+      <div class="phone">
+        <div class="sea">
+          <svg viewBox="0 0 390 26" preserveAspectRatio="none"><path d="M0 12 Q32 0 65 12 T130 12 T195 12 T260 12 T325 12 T390 12 V26 H0Z" fill="#F2FAF8"/></svg>
+        </div>
+        <div class="scr">
+          <div class="top">
+            <div class="title"><small>VOUCHER</small>账单详情</div>
+            <span class="pill mint">入账</span>
+          </div>
+
+          <div class="panel" style="margin-top:12px">
+            <div class="tape"></div>
+            <div class="phead">
+              <span class="badge o"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span>
+              <div class="tt">
+                <div class="en">NO.20261218-01</div>
+                <div class="ptitle" style="font-size:17px">宏远建材 · 水泥 32 吨</div>
+              </div>
+              <span class="tag o">未结清</span>
+            </div>
+            <div class="big"><span class="cur">¥</span><b>6,600.00</b><span class="cap">未收</span></div>
+            <div class="dots" style="margin-top:9px"><i class="on"></i><i class="on"></i><i class="on"></i><i class="half"></i><i></i></div>
+            <div class="grid3">
+              <div><em>应付</em><b>18,600.00</b></div>
+              <div><em>已收</em><b>12,000.00</b></div>
+              <div><em>收款率</em><b>64%</b></div>
+            </div>
+          </div>
+
+          <div class="lhead"><b>单据信息</b><span class="en">DETAIL</span><span class="sp"></span></div>
+          <div class="panel" style="padding:8px 14px">
+            <div class="kv"><span>厂家</span><b>宏远建材</b></div>
+            <div class="kv"><span>入账日期</span><b>2026-12-18</b></div>
+            <div class="kv"><span>品名 / 数量</span><b>水泥 · 32 吨</b></div>
+            <div class="kv" style="border:0"><span>备注</span><b>含运费，卸货到仓库</b></div>
+          </div>
+
+          <div class="lhead"><b>收付款记录</b><span class="en">PAYMENTS</span><span class="sp"></span><span class="pill line">02</span></div>
+
+          <div class="list">
+            <div class="tkw"><div class="tk">
+              <div class="m">
+                <div class="no"><span class="en">2026-12-20 · 银行转账</span></div>
+                <div class="nm" style="font-size:14px">首笔款 <em>· 先付一部分</em></div>
+              </div>
+              <div class="a"><b style="color:var(--mint2)">+8,000.00</b><span class="en">已收</span></div>
+            </div></div>
+            <div class="tkw"><div class="tk">
+              <div class="m">
+                <div class="no"><span class="en">2026-12-23 · 现金</span></div>
+                <div class="nm" style="font-size:14px">补款 <em>· 无备注</em></div>
+              </div>
+              <div class="a"><b style="color:var(--mint2)">+4,000.00</b><span class="en">已收</span></div>
+            </div></div>
+          </div>
+
+          <div class="acts" style="margin:10px 0 16px">
+            <span class="btn w">改单</span>
+            <span class="btn w">删除</span>
+            <span class="btn o" style="flex:2">记收款</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 对象资料 -->
+    <div class="pw">
+      <div class="cap"><span class="en">SCREEN 4</span><b>对象资料 · 一人多单 + 总欠款</b><span class="en">activity_party_detail</span></div>
+      <div class="phone">
+        <div class="sea">
+          <svg viewBox="0 0 390 26" preserveAspectRatio="none"><path d="M0 12 Q32 0 65 12 T130 12 T195 12 T260 12 T325 12 T390 12 V26 H0Z" fill="#F2FAF8"/></svg>
+        </div>
+        <div class="scr">
+          <div class="top">
+            <div class="title"><small>PARTY</small>对象资料</div>
+            <span class="pill">入账 · 厂家</span>
+          </div>
+
+          <div class="hero">
+            <span class="av">宏</span>
+            <div>
+              <h2>宏远建材</h2>
+              <div class="sub">138-0000-0000 · 月结</div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:12px">
+            <div class="tape"></div>
+            <div class="phead">
+              <span class="badge o"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5"/></svg></span>
+              <div class="tt">
+                <div class="en">TOTAL OUTSTANDING</div>
+                <div class="ptitle">总欠款 · 名下 3 张单据</div>
+              </div>
+            </div>
+            <div class="big"><span class="cur">¥</span><b>9,800.00</b><span class="cap">尚未收回</span></div>
+            <div class="dots" style="margin-top:9px"><i class="on"></i><i class="on"></i><i class="on"></i><i class="half"></i><i></i></div>
+            <div class="grid3">
+              <div><em>应付合计</em><b>27,200.00</b></div>
+              <div><em>已收合计</em><b>17,400.00</b></div>
+              <div><em>名下单据</em><b>03</b></div>
+            </div>
+            <div class="acts">
+              <span class="btn">新增账单</span>
+              <span class="btn o">记收款</span>
+            </div>
+          </div>
+
+          <div class="lhead"><b>名下单据</b><span class="en">VOUCHERS</span><span class="sp"></span><span class="pill line">03</span></div>
+
+          <div class="list">
+            <div class="tkw"><div class="tk">
+              <div class="m">
+                <div class="no"><span class="en">NO.20261218-01</span><span class="tag o">未结清</span></div>
+                <div class="nm">水泥 32 吨</div>
+                <div class="dots" style="margin-top:5px"><i class="on"></i><i class="on"></i><i class="on"></i><i class="half"></i><i></i></div>
+                <div class="ft"><span>应付 <b>18,600.00</b></span><span>已收 <b>12,000.00</b></span></div>
+              </div>
+              <div class="a"><span class="en">未收</span><b>6,600.00</b></div>
+            </div></div>
+
+            <div class="tkw"><div class="tk">
+              <div class="m">
+                <div class="no"><span class="en">NO.20261205-03</span><span class="tag m">已结清</span></div>
+                <div class="nm">钢筋 8 吨</div>
+                <div class="dots" style="margin-top:5px"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+                <div class="ft"><span>应付 <b>5,400.00</b></span><span>已收 <b>5,400.00</b></span></div>
+              </div>
+              <div class="a"><span class="en">未收</span><b class="z">0.00</b></div>
+            </div></div>
+
+            <div class="tkw"><div class="tk">
+              <div class="m">
+                <div class="no"><span class="en">NO.20261128-05</span><span class="tag o">未结清</span></div>
+                <div class="nm">砂石 20 方</div>
+                <div class="dots" style="margin-top:5px"><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="ft"><span>应付 <b>3,200.00</b></span><span>已收 <b>0.00</b></span></div>
+              </div>
+              <div class="a"><span class="en">未收</span><b>3,200.00</b></div>
+            </div></div>
+          </div>
+
+          <div class="nav">
+            <a class="on"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>账单</a>
+            <a><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>汇总</a>
+            <a><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>设置</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5 汇总 -->
+    <div class="pw">
+      <div class="cap"><span class="en">SCREEN 5</span><b>汇总 · 台账</b><span class="en">fragment_summary</span></div>
+      <div class="phone">
+        <div class="sea">
+          <svg viewBox="0 0 390 26" preserveAspectRatio="none"><path d="M0 12 Q32 0 65 12 T130 12 T195 12 T260 12 T325 12 T390 12 V26 H0Z" fill="#F2FAF8"/></svg>
+        </div>
+        <div class="scr">
+          <div class="top">
+            <div class="title"><small>SUMMARY</small>往来汇总</div>
+            <span class="pill">2026 · 12</span>
+          </div>
+
+          <div class="seg"><span class="on">入账 · 厂家</span><span>出账 · 个人</span></div>
+
+          <div class="panel">
+            <div class="tape"></div>
+            <div class="phead">
+              <span class="badge"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
+              <div class="tt">
+                <div class="en">ALL PARTIES</div>
+                <div class="ptitle">3 个厂家 · 未收高的排前面</div>
+              </div>
+            </div>
+            <div class="big"><span class="cur">¥</span><b>17,600.00</b><span class="cap">未收合计</span></div>
+            <div style="display:flex;height:8px;margin-top:10px;gap:3px;border-radius:99px;overflow:hidden">
+              <i style="flex:56;background:var(--orange)"></i><i style="flex:44;background:var(--mint)"></i>
+            </div>
+          </div>
+
+          <div class="lhead"><b>台账</b><span class="en">LEDGER SHEET</span><span class="sp"></span><span class="pill line">03</span></div>
+
+          <table>
+            <thead><tr><th></th><th>对象</th><th>单据</th><th>应付</th><th>未收</th></tr></thead>
+            <tbody>
+              <tr class="on"><td class="idx">01</td><td><b>宏远建材</b></td><td class="n">03</td><td class="n">27,200.00</td><td class="n" style="color:var(--orange)">9,800.00</td></tr>
+              <tr><td class="idx">02</td><td><b>大成包装</b></td><td class="n">01</td><td class="n">9,800.00</td><td class="n" style="color:var(--orange)">7,800.00</td></tr>
+              <tr><td class="idx">03</td><td><b>永兴五金</b></td><td class="n">01</td><td class="n">4,250.00</td><td class="n z">0.00</td></tr>
+              <tr class="tot"><td class="idx">合计</td><td></td><td class="n">05</td><td class="n">41,250.00</td><td class="n">17,600.00</td></tr>
+            </tbody>
+          </table>
+
+          <div class="hint">点某一行进对象资料页，看名下全部单据和总欠款。</div>
+
+          <div style="flex:1"></div>
+
+          <div class="nav">
+            <a><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>账单</a>
+            <a class="on"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>汇总</a>
+            <a><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>设置</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6 记一笔 -->
+    <div class="pw">
+      <div class="cap"><span class="en">SCREEN 6</span><b>记一笔 · 表单</b><span class="en">activity_bill_form</span></div>
+      <div class="phone">
+        <div class="sea">
+          <svg viewBox="0 0 390 26" preserveAspectRatio="none"><path d="M0 12 Q32 0 65 12 T130 12 T195 12 T260 12 T325 12 T390 12 V26 H0Z" fill="#F2FAF8"/></svg>
+        </div>
+        <div class="scr">
+          <div class="top">
+            <div class="title"><small>NEW VOUCHER</small>记一笔</div>
+            <span class="pill">草稿</span>
+          </div>
+
+          <div class="seg"><span class="on">入账</span><span>出账</span></div>
+
+          <div class="field">
+            <div class="flabel"><b>厂家 / 个人</b><span class="en">PARTY</span></div>
+            <div class="input"><span>宏远建材</span><span class="en">选已有 ▾</span></div>
+          </div>
+
+          <div class="field">
+            <div class="flabel"><b>品名与数量</b><span class="en">ITEM</span></div>
+            <div class="input"><span>水泥 · 32 吨</span><span class="en">单位 ▾</span></div>
+          </div>
+
+          <div class="field">
+            <div class="flabel"><b>日期</b><span class="en">DATE</span></div>
+            <div class="input"><span>2026-12-23</span><span class="en">日历</span></div>
+          </div>
+
+          <div class="field">
+            <div class="flabel"><b>应付总金额（元）</b><span class="en">AMOUNT</span></div>
+            <div class="input big"><b>¥ 18,600.00</b><span class="en">CNY</span></div>
+          </div>
+
+          <div class="field">
+            <div class="flabel"><b>备注（选填）</b><span class="en">NOTE</span></div>
+            <div class="input area ph"><span>含运费，卸货到仓库</span></div>
+          </div>
+
+          <div class="hint">保存后自动挂到"宏远建材"名下，并计入该厂家的总欠款。</div>
+
+          <div style="flex:1"></div>
+
+          <div class="acts" style="margin:0 0 16px">
+            <span class="btn w">取消</span>
+            <span class="btn o" style="flex:2">保存单据</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="impl">
+    <h2>两版怎么选</h2>
+    <ul>
+      <li><b>方案 A（账页图纸风）</b>：白底、克制、像档案和图纸。适合"工具感"、长时间看、给年纪大的用户。</li>
+      <li><b>方案 B（手账票根风）</b>：明亮、圆润、像手账和票根。适合"亲和感"、一眼记住、给年轻用户。</li>
+      <li>两版<b>功能结构、字段、示例数据完全一致</b>，只有视觉语言不同 —— 所以能直接并排给客户挑。</li>
+      <li>设置页两版都还没画；库存 / 进货 / 销售单模块现有代码里没有，要做得先定范围。</li>
+    </ul>
+  </div>
+
+</div>
+
+<script>
+function boot(){
+  var into=document.getElementById('into');
+  if(into && !into.firstChild){
+    var home=document.getElementById('homePhone').cloneNode(true);
+    home.removeAttribute('id');
+    into.appendChild(home);
+  }
+}
+function replay(){
+  var p=document.getElementById('spPhone');
+  var html=p.innerHTML;
+  p.innerHTML='';
+  void p.offsetWidth;
+  p.innerHTML=html;
+}
+boot();
+</script>
+</body>
+</html>
